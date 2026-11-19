@@ -1,3 +1,7 @@
 inc/config.php
 **/extras
 /images-renamed/
+
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep

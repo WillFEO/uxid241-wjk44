@@ -136,4 +136,75 @@ function validate_recipe(mysqli $conn, string $title, ?string $subtitle, int|fal
 
   return $errors;
 }
+
+// AI Use: Structure guided by Claude (Anthropic), built and tested by me.
+// Turn a client filename into a safe, unique name in the given folder using the verified extension.
+function make_safe_name(string $original_name, string $ext, string $folder): string {
+  $base = pathinfo($original_name, PATHINFO_FILENAME);
+  $base = strtolower($base);
+  $base = preg_replace('/[^a-z0-9]+/', '-', $base);
+  $base = substr($base, 0, 60);
+  $base = trim($base, '-');
+  if ($base === '') {
+    $base = 'upload';
+  }
+
+  $safe_name = $base . '.' . $ext; 
+  $counter = 1;
+  while (file_exists($folder . '/' . $safe_name)) {
+    $safe_name = $base . '-' . $counter . '.' . $ext;
+    $counter++;
+  }
+
+  return $safe_name;
+}
+
+// AI Use: Structure guided by Claude (Anthropic), built and tested by me.
+// Save an uploaded image to the given folder, returning the saved filename. Throws RuntimeException on error.
+function save_upload(string $tmp_name, string $original_name, int $size, int $error, string $folder): string {
+  // If PHP did not receive the full upload, throw an error. This is a security measure to prevent partial uploads from being saved.
+  if ($error !== UPLOAD_ERR_OK) {
+    throw new RuntimeException('The file upload failed, please try again.');
+  }
+
+  // If an uploaded image is larger than 2MB, throw an error. This is a security measure to prevent large files from being uploaded.
+  if ($size > 2 * 1024 * 1024) {
+    throw new RuntimeException('File is too large (max 2MB).');
+  }
+
+  // Determine the MIME type of the uploaded file and map it to an extension. Only allow JPEG, PNG, and WebP.
+  $finfo = new finfo(FILEINFO_MIME_TYPE);
+  $mime_type = $finfo->file($tmp_name);
+  $ext_map = [
+    'image/jpeg' => 'jpg',
+    'image/png' => 'png',
+    'image/webp' => 'webp'
+  ];
+  if (!isset($ext_map[$mime_type])) {
+    throw new RuntimeException('Invalid file type. Only JPEG, PNG, and WebP are allowed.');
+  }
+  $ext = $ext_map[$mime_type];
+
+  // Generate a safe filename based on the original name and extension, ensuring it doesn't overwrite existing files.
+  $safe_name = make_safe_name($original_name, $ext, $folder);
+
+  // Move the uploaded file to the target folder with the safe name. If it fails, throw an error.
+  if (!move_uploaded_file($tmp_name, $folder . '/' . $safe_name)) {
+    throw new RuntimeException('Could not save the file');
+  }
+
+  return $safe_name;
+}
+
+// AI Use: Structure guided by Claude (Anthropic), built and tested by me.
+// Delete an uploaded file if it exists and is in the uploads folder. Does nothing if the path is null or not in the uploads folder.
+function delete_uploaded_file(?string $path, string $folder): void {
+  if ($path === null || !str_starts_with($path, 'uploads/')) {
+    return;
+  }
+  $full_path = $folder . '/' . basename($path);
+  if (is_file($full_path)) {
+    unlink($full_path);
+  }
+}
 ?>

@@ -32,11 +32,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     $errors = validate_recipe($conn, $title, $subtitle, $category, $servings);
 
-    // AI use: UPDATE flow and id-in-form-action approach suggested by Claude (Anthropic), reviewed and tested by me
+    // AI Use: Structure guided by Claude (Anthropic), built and tested by me.
     if (empty($errors)) {
-      mysqli_execute_query($conn, 'UPDATE recipes SET title = ?, subtitle = ?, category_id = ?, servings = ? WHERE id = ?',[$title, $subtitle, $category, $servings, $id]);
-      header('Location: recipe.php?id=' . $id);
-      exit;
+      $old_image = $recipe['main_image'];
+      $main_image = $recipe['main_image'];
+      if (isset($_FILES['main_image']) && is_int($_FILES['main_image']['error']) && $_FILES['main_image']['error'] !== UPLOAD_ERR_NO_FILE) {
+        try {
+          $saved = save_upload($_FILES['main_image']['tmp_name'], $_FILES['main_image']['name'], $_FILES['main_image']['size'], $_FILES['main_image']['error'], __DIR__ . '/uploads');
+          $main_image = 'uploads/' . $saved;
+        } catch (RuntimeException $e) {
+          $errors[] = $e->getMessage();
+        }
+      }
+      elseif (post_value('remove_image') === '1') {
+        $main_image = null;
+      }
+      
+      // AI use: UPDATE flow and id-in-form-action approach suggested by Claude (Anthropic), reviewed and tested by me
+      if (empty($errors)) {
+        mysqli_execute_query($conn, 'UPDATE recipes SET title = ?, subtitle = ?, category_id = ?, servings = ?, main_image = ? WHERE id = ?',[$title, $subtitle, $category, $servings, $main_image, $id]);
+        if ($main_image !== $old_image) {
+          delete_uploaded_file($old_image, __DIR__ . '/uploads');
+        }
+        header('Location: recipe.php?id=' . $id);
+        exit;
+      }
     }
   }
 }
@@ -60,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
       <?php endforeach; ?>
     </ul>
   <?php endif; ?>
-  <form action="edit-recipe.php?id=<?= (int)$id ?>" method="post">
+  <form action="edit-recipe.php?id=<?= (int)$id ?>" method="post" enctype="multipart/form-data">
     <label for="title">Title:</label>
     <input type="text" id="title" name="title" value="<?= e($title) ?>" required>
     <label for="subtitle">Subtitle:</label>
@@ -75,6 +95,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     </select>
     <label for="servings">Servings (1 to 12):</label>
     <input type="number" id="servings" name="servings" value="<?= (int)$servings ?>" min="1" max="12" required>
+    <label for="main_image">Main Recipe Image:</label>
+    <input type="file" id="main_image" name="main_image" accept="image/jpeg, image/png, image/webp">
+    <?php if ($recipe['main_image']): ?>
+      <img src="<?= e($recipe['main_image']) ?>" alt="Current photo of <?= e($recipe['title']) ?>" style="max-width: 200px;">
+      <label for="remove_image"><input type="checkbox" id="remove_image" name="remove_image" value="1">Remove current image</label>
+    <?php endif; ?>
     <button type="submit" name="action" value="edit">Save Changes</button>
   </form>
   <nav><a href="index.php">Back to home</a></nav>
