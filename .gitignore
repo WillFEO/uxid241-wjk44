@@ -1,4 +1,5 @@
-inc/config.php
+config.php
+config-production.php
 **/extras
 /images-renamed/
 
