@@ -44,7 +44,7 @@ $result = mysqli_execute_query($conn, 'SELECT email FROM users WHERE id = ?', [$
 $user = mysqli_fetch_assoc($result);
 
 $all_recipes = all_recipes($conn);
-$categories = mysqli_fetch_all(mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name'), MYSQLI_ASSOC);
+$categories = all_categories($conn);
 $errors = [];
 $title = '';
 $subtitle = '';

@@ -26,9 +26,7 @@ if (isset($_GET['q'])) {
     try {
       $recipes = search_recipes($conn, $q);
     } catch (mysqli_sql_exception $e) {
-      error_log($e->getMessage());
-      http_response_code(500);
-      exit('Something went wrong. Please try again later.');
+      server_error($e);
     }
     $success = true;
   }

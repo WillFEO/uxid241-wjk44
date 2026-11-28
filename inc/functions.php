@@ -1,6 +1,24 @@
 <?php
 declare(strict_types=1);
 
+// AI use: drafted with Claude (Anthropic), reviewed and tested by me.
+// Every reusable function lives here. Pages load it with require.
+//
+// Sections:
+//   1. Compatibility       (mysqli_execute_query fallback for older PHP)
+//   2. Output and input    (escaping, reading GET and POST values)
+//   3. Recipe reads        (queries the public pages use)
+//   4. Recipe form         (read and validate the create/edit form)
+//   5. Recipe saving       (writing ingredients, and later steps, to the DB)
+//   6. File uploads        (validate, name, save and delete uploaded images)
+
+
+
+// ======================================================================
+// 1. COMPATIBILITY
+// Only runs on servers older than PHP 8.2.
+// ======================================================================
+
 // Fallback for servers running PHP older than 8.2 (such as the school's digm
 // server), where mysqli_execute_query() doesn't exist yet. It does the same
 // job with older mysqli functions: prepare the SQL, bind each value to its ?,
@@ -37,8 +55,12 @@ if (!function_exists('mysqli_execute_query')) {
   }
 }
 
-// AI use: drafted with Claude (Anthropic), reviewed and tested by me.
-// Every reusable function lives here. Pages load it with require.
+
+
+// ======================================================================
+// 2. OUTPUT AND INPUT HELPERS
+// Escape values for HTML, and read GET/POST values safely.
+// ======================================================================
 
 // Escape a value before writing it into HTML
 function e(string $value): string {
@@ -56,6 +78,20 @@ function post_value(string $key): string {
   $value = $_POST[$key] ?? '';
   return is_string($value) ? trim($value) : '';
 }
+
+//Log the error, send a 500, and exit with a generic message
+function server_error(Throwable $e): void {
+  error_log($e->getMessage());
+  http_response_code(500);
+  exit('An error occurred. Please try again later.');
+}
+
+
+
+// ======================================================================
+// 3. RECIPE READS
+// SELECT queries for the list, search and detail pages.
+// ======================================================================
 
 // Every recipe with its category name. No user input, so mysqli_query is fine.
 function all_recipes(mysqli $conn): array {
@@ -125,6 +161,17 @@ function format_ingredient(array $ingredient): string {
   return $line . ' ' . $ingredient['name'];
 }
 
+function all_categories(mysqli $conn): array {
+  return mysqli_fetch_all(mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name'), MYSQLI_ASSOC);
+}
+
+
+// ======================================================================
+// 4. RECIPE FORM: READ AND VALIDATE
+// Turn raw POST data into clean values, then check them.
+// Each validate_* function returns a list of error messages (empty = valid).
+// ======================================================================
+
 // Read and clean the recipe form fields from POST (blank subtitle becomes null, bad numbers become false)
 function read_recipe_form(): array {
   $title = post_value('title');
@@ -172,6 +219,86 @@ function validate_recipe(mysqli $conn, string $title, ?string $subtitle, int|fal
 
   return $errors;
 }
+
+// Read the ingredient rows from POST, trimmed; blank rows skipped, blank unit becomes null
+function read_ingredient_rows(): array {
+  $raw = $_POST['ingredients'] ?? [];
+  if (!is_array($raw)) {
+    return [];
+  }
+  $rows = [];
+  foreach ($raw as $row) {
+    if (!is_array($row)) {
+      continue;
+    }
+    $quantity = $row['quantity'] ?? '';
+    $quantity = is_string($quantity) ? trim($quantity) : '';
+    $name = $row['name'] ?? '';
+    $name = is_string($name) ? trim($name) : '';
+    $unit = $row['unit'] ?? '';
+    $unit = is_string($unit) ? trim($unit) : '';
+    if ($name === '' && $unit === '' && $quantity === '') {
+      continue;
+    }
+    $rows[] = [
+      'name' => $name,
+      'unit' => $unit === '' ? null : $unit,
+      'quantity' => $quantity
+    ];
+  }
+  return $rows;
+}
+
+// Check cleaned ingredient rows; returns a list of error messages (empty = valid)
+function validate_ingredients(array $rows): array {
+  $errors = [];
+  foreach ($rows as $i => $row) {
+    $n = $i + 1; // Human-readable row number for error messages
+    if ($row['name'] === '') {
+      $errors[] = "Ingredient $n: Name is required.";
+    }
+    elseif (mb_strlen($row['name']) > 255) {
+      $errors[] = "Ingredient $n: Name is too long. (Max 255 characters)";
+    }
+
+    if ($row['quantity'] === '') {
+      $errors[] = "Ingredient $n: Quantity is required.";
+    }
+    elseif (mb_strlen($row['quantity']) > 10) {
+      $errors[] = "Ingredient $n: Quantity is too long. (Max 10 characters)";
+    }
+
+    if ($row['unit'] !== null && mb_strlen($row['unit']) > 20) {
+      $errors[] = "Ingredient $n: Unit is too long. (Max 20 characters)";
+    }
+  }
+  return $errors;
+}
+
+
+
+// ======================================================================
+// 5. RECIPE SAVING
+// Writes to the DB. Pages call these inside a transaction.
+// ======================================================================
+
+// Replace a recipe's ingredients with $rows (delete all, then insert in order)
+function save_ingredients(mysqli $conn, int $recipe_id, array $rows): void {
+  // Delete existing ingredients for the recipe
+  mysqli_execute_query($conn, 'DELETE FROM ingredients WHERE recipe_id = ?', [$recipe_id]);
+
+  // Insert new ingredients
+  foreach ($rows as $i => $row) {
+    mysqli_execute_query($conn, 'INSERT INTO ingredients (recipe_id, sort_order, name, unit, quantity) VALUES (?, ?, ?, ?, ?)', [$recipe_id, $i + 1, $row['name'], $row['unit'], $row['quantity']]);
+  }
+}
+
+
+
+// ======================================================================
+// 6. FILE UPLOADS
+// Upload validation and storage. Files only ever go in uploads/.
+// ======================================================================
 
 // AI Use: Structure guided by Claude (Anthropic), built and tested by me.
 // Turn a client filename into a safe, unique name in the given folder using the verified extension.
@@ -243,4 +370,19 @@ function delete_uploaded_file(?string $path, string $folder): void {
     unlink($full_path);
   }
 }
+
+// AI Use: Structure guided by Claude (Anthropic), built and tested by me.
+// Decide an image path after a form save: a new upload wins, then the Remove checkbox, otherwise keep $current.
+// Returns "uploads/<name>", null (removed or none), or $current. Throws RuntimeException if the upload is invalid.
+function process_image_upload(?array $file, ?string $current, bool $remove, string $folder): ?string {
+  if ($file !== null && is_int($file['error'] ?? null) && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+    $saved = save_upload($file['tmp_name'], $file['name'], $file['size'], $file['error'], $folder);
+    return 'uploads/' . $saved;
+  }
+  if ($remove) {
+    return null;
+  }
+  return $current;
+}
+
 ?>

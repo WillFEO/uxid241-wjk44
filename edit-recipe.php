@@ -49,7 +49,9 @@ if ($recipe === null) {
   exit('Recipe not found');
 }
 
-$categories = mysqli_fetch_all(mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name'), MYSQLI_ASSOC);
+$ingredient_rows = recipe_ingredients($conn, $id);
+
+$categories = all_categories($conn);
 $errors = [];
 $title = $recipe['title'];
 $subtitle = $recipe['subtitle'];
@@ -68,25 +70,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     $errors = validate_recipe($conn, $title, $subtitle, $category, $servings);
 
+    $ingredient_rows = read_ingredient_rows();
+    $errors = array_merge($errors, validate_ingredients($ingredient_rows));
+
     // AI Use: Structure guided by Claude (Anthropic), built and tested by me.
     if (empty($errors)) {
       $old_image = $recipe['main_image'];
-      $main_image = $recipe['main_image'];
-      if (isset($_FILES['main_image']) && is_int($_FILES['main_image']['error']) && $_FILES['main_image']['error'] !== UPLOAD_ERR_NO_FILE) {
-        try {
-          $saved = save_upload($_FILES['main_image']['tmp_name'], $_FILES['main_image']['name'], $_FILES['main_image']['size'], $_FILES['main_image']['error'], __DIR__ . '/uploads');
-          $main_image = 'uploads/' . $saved;
-        } catch (RuntimeException $e) {
-          $errors[] = $e->getMessage();
-        }
-      }
-      elseif (post_value('remove_image') === '1') {
-        $main_image = null;
+      $main_image = $old_image;
+      try {
+        $main_image = process_image_upload($_FILES['main_image'] ?? null, $old_image, post_value('remove_image') === '1', __DIR__ . '/uploads');
+      } catch (RuntimeException $e) {
+        $errors[] = $e->getMessage();
       }
       
-      // AI use: UPDATE flow and id-in-form-action approach suggested by Claude (Anthropic), reviewed and tested by me
+      // AI use: UPDATE flow, id-in-form-action approach, and transaction with rollback suggested by Claude (Anthropic), reviewed and tested by me
       if (empty($errors)) {
-        mysqli_execute_query($conn, 'UPDATE recipes SET title = ?, subtitle = ?, category_id = ?, servings = ?, main_image = ? WHERE id = ?',[$title, $subtitle, $category, $servings, $main_image, $id]);
+        mysqli_begin_transaction($conn);
+        try {
+          mysqli_execute_query($conn, 'UPDATE recipes SET title = ?, subtitle = ?, category_id = ?, servings = ?, main_image = ? WHERE id = ?', [$title, $subtitle, $category, $servings, $main_image, $id]);
+          save_ingredients($conn, $id, $ingredient_rows);
+          mysqli_commit($conn);
+        } catch (mysqli_sql_exception $e) {
+          mysqli_rollback($conn);
+          if ($main_image !== $old_image) {
+            delete_uploaded_file($main_image, __DIR__ . '/uploads'); // the NEW file, since the DB never saved it
+          }
+          server_error($e);
+        }
+
         if ($main_image !== $old_image) {
           delete_uploaded_file($old_image, __DIR__ . '/uploads');
         }
@@ -97,6 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   }
 }
 
+$ingredient_rows[] = ['quantity' => '', 'unit' => '', 'name' => '']; // one blank row for adding
+
 ?>
 
 <!DOCTYPE html>
@@ -106,6 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UXID241 Recipe Site Edit Recipe</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/edit-recipe.js" defer></script>
 </head>
 <body>
   <h1>Edit Recipe</h1>
@@ -131,6 +145,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     </select>
     <label for="servings">Servings (1 to 12):</label>
     <input type="number" id="servings" name="servings" value="<?= (int)$servings ?>" min="1" max="12" required>
+    <fieldset>
+      <legend>Ingredients</legend>
+      <div id="ingredient-rows">
+        <?php foreach ($ingredient_rows as $i => $ingredient): ?>
+          <div class="ingredient-row">
+            <input type="text" name="ingredients[<?= (int)$i ?>][quantity]" value="<?= e($ingredient['quantity']) ?>" aria-label="Quantity" placeholder="Qty">
+            <input type="text" name="ingredients[<?= (int)$i ?>][unit]" value="<?= e($ingredient['unit'] ?? '') ?>" aria-label="Unit" placeholder="Unit">
+            <input type="text" name="ingredients[<?= (int)$i ?>][name]" value="<?= e($ingredient['name']) ?>" aria-label="Ingredient" placeholder="Ingredient">
+          </div>
+        <?php endforeach; ?>
+      </div>
+      <template id="ingredient-template">
+        <div class="ingredient-row">
+          <input type="text" name="ingredients[__INDEX__][quantity]" aria-label="Quantity" placeholder="Qty">
+          <input type="text" name="ingredients[__INDEX__][unit]" aria-label="Unit" placeholder="Unit">
+          <input type="text" name="ingredients[__INDEX__][name]" aria-label="Ingredient" placeholder="Ingredient">
+        </div>
+      </template>
+      <button type="button" id="add-ingredient">Add +</button>
+    </fieldset>
     <label for="main_image">Main Recipe Image:</label>
     <input type="file" id="main_image" name="main_image" accept="image/jpeg, image/png, image/webp">
     <?php if ($recipe['main_image']): ?>

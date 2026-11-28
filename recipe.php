@@ -22,9 +22,7 @@ try {
     $steps = recipe_steps($conn, $id);
   }
 } catch (mysqli_sql_exception $e) {
-  error_log($e->getMessage());
-  http_response_code(500);
-  exit('Something went wrong. Please try again later.');
+  server_error($e);
 }
 
 // No recipe with that id: tell the browser with a 404 status
