@@ -16,9 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     // AI use: delete order (child rows first) and redirect suggested by Claude (Anthropic), reviewed and tested by me
     $id = filter_var(post_value('id'), FILTER_VALIDATE_INT);
     if($id) {
-      mysqli_execute_query($conn, 'DELETE FROM ingredients WHERE recipe_id = ?', [$id]);
-      mysqli_execute_query($conn, 'DELETE FROM steps WHERE recipe_id = ?', [$id]);
-      mysqli_execute_query($conn, 'DELETE FROM recipes WHERE id = ?', [$id]);
+      try {
+        delete_recipe($conn, $id, __DIR__ . '/uploads');
+      } catch (mysqli_sql_exception $e) {
+        server_error($e);
+      }
     }
     header('Location: admin.php');
     exit;

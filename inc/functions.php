@@ -358,6 +358,27 @@ function save_steps(mysqli $conn, int $recipe_id, array $rows): void {
   }
 }
 
+function delete_recipe(mysqli $conn, int $id, string $folder): void {
+  $recipe = find_recipe($conn, $id);
+  $main_image = $recipe['main_image'] ?? null;
+  $step_images = array_column(recipe_steps($conn, $id), 'image');
+  $images_to_delete = array_merge([$main_image], $step_images);
+
+  mysqli_begin_transaction($conn);
+  try {
+    mysqli_execute_query($conn, 'DELETE FROM ingredients WHERE recipe_id = ?', [$id]);
+    mysqli_execute_query($conn, 'DELETE FROM steps WHERE recipe_id = ?', [$id]);
+    mysqli_execute_query($conn, 'DELETE FROM recipes WHERE id = ?', [$id]);
+    mysqli_commit($conn);
+  } catch (mysqli_sql_exception $e) {
+    mysqli_rollback($conn);
+    throw $e;
+  }
+  foreach ($images_to_delete as $path) {
+    delete_uploaded_file($path, $folder);
+  }
+}
+
 
 
 // ======================================================================
