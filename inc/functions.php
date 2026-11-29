@@ -275,6 +275,61 @@ function validate_ingredients(array $rows): array {
   return $errors;
 }
 
+// AI Use: Structure guided by Claude (Anthropic), built and tested by me.
+// Read the step rows from POST, trimmed; rows with no title and no instructions are skipped (that deletes the step).
+// A row's current image is kept only if it is in $allowed_images (this recipe's real step images from the DB), so a hidden field edited in the browser can't point a step at any other file. 'key' is the row's original form number, used to find its uploaded file in $_FILES['step_image'].
+function read_step_rows(array $allowed_images): array {
+  $raw = $_POST['steps'] ?? [];
+  if (!is_array($raw)) {
+    return [];
+  }
+  $rows = [];
+  foreach ($raw as $i =>$row) {
+    if (!is_array($row)) {
+      continue;
+    }
+    $title = $row['title'] ?? '';
+    $title = is_string($title) ? trim($title) : '';
+    $instructions = $row['instructions'] ?? '';
+    $instructions = is_string($instructions) ? trim($instructions) : '';
+    if ($title === '' && $instructions === '') {
+      continue;
+    }
+    $current = $row['current_image'] ?? '';
+    $image = (is_string($current) && in_array($current, $allowed_images, true)) ? $current : null;
+    $rows[] = [
+      'title' => $title,
+      'instructions' => $instructions,
+      'image' => $image,
+      'remove_image' => ($row['remove_image'] ?? '') === '1',
+      'key' => $i 
+    ];
+  }
+  return $rows;
+}
+
+// AI Use: Structure guided by Claude (Anthropic), built and tested by me.
+// Check cleaned step rows; returns a list of error messages (empty = valid). Title and instructions are required.
+function validate_steps(array $rows): array {
+  $errors = [];
+  foreach ($rows as $i => $row) {
+    $n = $i + 1; // Human-readable row number for error messages
+    if ($row['title'] === '') {
+      $errors[] = "Step $n: Title is required.";
+    }
+    elseif (mb_strlen($row['title']) > 120) {
+      $errors[] = "Step $n: Title is too long. (Max 120 characters)";
+    }
+    if ($row['instructions'] === '') {
+      $errors[] = "Step $n: Instructions are required.";
+    }
+    elseif (mb_strlen($row['instructions']) > 5000) {
+      $errors[] = "Step $n: Instructions are too long. (Max 5000 characters)";
+    }
+  }
+  return $errors;
+}
+
 
 
 // ======================================================================
@@ -290,6 +345,16 @@ function save_ingredients(mysqli $conn, int $recipe_id, array $rows): void {
   // Insert new ingredients
   foreach ($rows as $i => $row) {
     mysqli_execute_query($conn, 'INSERT INTO ingredients (recipe_id, sort_order, name, unit, quantity) VALUES (?, ?, ?, ?, ?)', [$recipe_id, $i + 1, $row['name'], $row['unit'], $row['quantity']]);
+  }
+}
+
+function save_steps(mysqli $conn, int $recipe_id, array $rows): void {
+  //Delete existing steps for the recipe
+  mysqli_execute_query($conn, 'DELETE FROM steps WHERE recipe_id = ?', [$recipe_id]);
+  
+  //Insert new steps
+  foreach ($rows as $i => $row) {
+    mysqli_execute_query($conn, 'INSERT INTO steps (recipe_id, step_number, title, instructions, image) VALUES (?, ?, ?, ?, ?)', [$recipe_id, $i + 1, $row['title'], $row['instructions'], $row['image']]);
   }
 }
 
@@ -383,6 +448,39 @@ function process_image_upload(?array $file, ?string $current, bool $remove, stri
     return null;
   }
   return $current;
+}
+
+//Collect one row's upload from a bracketed file input into the normal one-file shape (or null)
+function uploaded_file_at(string $field, int|string $key): ?array {
+  $files = $_FILES[$field] ?? null;
+  if (!is_array($files) || !isset($files['error'][$key])) {
+    return null;
+  }
+  return [
+    'name' => $files['name'][$key],
+    'tmp_name' => $files['tmp_name'][$key],
+    'size' => $files['size'][$key],
+    'error' => $files['error'][$key]
+  ];
+}
+
+function process_step_images(array $rows, string $folder): array {
+  $saved = [];
+  foreach ($rows as $i => $row) {
+    try {
+      $image = process_image_upload(uploaded_file_at('step_image', $row['key']), $row['image'], $row['remove_image'], $folder);
+    } catch (RuntimeException $e) {
+      foreach ($saved as $path) {
+        delete_uploaded_file($path, $folder);
+      }
+      throw new RuntimeException('Step ' . ($i + 1) . ': ' . $e->getMessage());
+    }
+    if ($image !== null && $image !==  $row['image']) {
+      $saved[] = $image;
+    }
+    $rows[$i]['image'] = $image;
+  }
+  return $rows;
 }
 
 ?>

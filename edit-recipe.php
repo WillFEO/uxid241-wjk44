@@ -14,6 +14,8 @@ if ($recipe === null) {
 }
 
 $ingredient_rows = recipe_ingredients($conn, $id);
+$step_rows = recipe_steps($conn, $id);
+$old_step_images = array_filter(array_column($step_rows, 'image'));
 
 $categories = all_categories($conn);
 $errors = [];
@@ -36,6 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     $ingredient_rows = read_ingredient_rows();
     $errors = array_merge($errors, validate_ingredients($ingredient_rows));
+    $step_rows = read_step_rows($old_step_images);
+    $errors = array_merge($errors, validate_steps($step_rows));
 
     // AI Use: Structure guided by Claude (Anthropic), built and tested by me.
     if (empty($errors)) {
@@ -43,7 +47,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
       $main_image = $old_image;
       try {
         $main_image = process_image_upload($_FILES['main_image'] ?? null, $old_image, post_value('remove_image') === '1', __DIR__ . '/uploads');
+        $step_rows = process_step_images($step_rows, __DIR__ . '/uploads');
       } catch (RuntimeException $e) {
+        if ($main_image !== $old_image) {
+          delete_uploaded_file($main_image, __DIR__ . '/uploads'); // the NEW file, since the DB never saved it
+        }
         $errors[] = $e->getMessage();
       }
       
@@ -53,17 +61,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         try {
           mysqli_execute_query($conn, 'UPDATE recipes SET title = ?, subtitle = ?, category_id = ?, servings = ?, main_image = ? WHERE id = ?', [$title, $subtitle, $category, $servings, $main_image, $id]);
           save_ingredients($conn, $id, $ingredient_rows);
+          save_steps($conn, $id, $step_rows);
           mysqli_commit($conn);
         } catch (mysqli_sql_exception $e) {
           mysqli_rollback($conn);
           if ($main_image !== $old_image) {
             delete_uploaded_file($main_image, __DIR__ . '/uploads'); // the NEW file, since the DB never saved it
           }
+          $new_uploads = array_diff(array_column($step_rows, 'image'), $old_step_images);
+          foreach ($new_uploads as $new_upload) {
+            delete_uploaded_file($new_upload, __DIR__ . '/uploads');
+          }
           server_error($e);
         }
 
         if ($main_image !== $old_image) {
           delete_uploaded_file($old_image, __DIR__ . '/uploads');
+        }
+
+        $old_step_images = array_diff($old_step_images, array_column($step_rows, 'image'));
+        foreach ($old_step_images as $old_path) {
+          delete_uploaded_file($old_path, __DIR__ . '/uploads');
         }
         header('Location: recipe.php?id=' . $id);
         exit;
@@ -73,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 }
 
 $ingredient_rows[] = ['quantity' => '', 'unit' => '', 'name' => '']; // one blank row for adding
+$step_rows[] = ['title' => '', 'instructions' => '', 'image' => null]; // one blank row for adding
 
 $form_action = 'edit-recipe.php?id=' . $id;
 $submit_label = 'Save Changes';

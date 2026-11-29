@@ -1,15 +1,23 @@
 // AI use: "Add +" row pattern suggested by Claude (Anthropic), built and tested by me.
-// Adds a blank ingredient row each time the Add + button is clicked.
-// The hidden <template> holds one row whose input names use the placeholder __INDEX__;
-// each click copies it, swaps __INDEX__ for the next unused row number, and appends it.
-// The server skips blank rows, so unused added rows are harmless.
+// Lets the recipe form grow: each "Add" button adds a blank row (an ingredient or a step).
+// setupAddButton() wires one button to one list. Each list has a hidden <template> holding one
+// blank row whose input names use the placeholder __INDEX__. Each click copies the template,
+// swaps __INDEX__ for the next unused row number (so every row gets unique names), and appends it.
+// The server skips blank rows, so added rows that are left empty are harmless.
 
-const rows = document.querySelector("#ingredient-rows"); // the container
-const template = document.querySelector("#ingredient-template"); // the hidden row
-let next = rows.children.length; // rows PHP already printed, so the next index
+function setupAddButton(containerSelector, templateSelector, buttonSelector) {
+  const rows = document.querySelector(containerSelector);
+  const template = document.querySelector(templateSelector);
+  let next = rows.children.length;
 
-document.querySelector("#add-ingredient").addEventListener("click", () => {
-  const html = template.innerHTML.replaceAll("__INDEX__", next);
-  rows.insertAdjacentHTML("beforeend", html); // add the new row at the end
-  next++;
-});
+  document.querySelector(buttonSelector).addEventListener("click", () => {
+    rows.insertAdjacentHTML(
+      "beforeend",
+      template.innerHTML.replaceAll("__INDEX__", next),
+    );
+    next++;
+  });
+}
+
+setupAddButton("#ingredient-rows", "#ingredient-template", "#add-ingredient");
+setupAddButton("#step-rows", "#step-template", "#add-step");

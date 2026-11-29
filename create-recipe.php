@@ -11,6 +11,8 @@ $subtitle = null;
 $category= 0;
 $servings = 2;
 $ingredient_rows = [];
+$step_rows = [];
+$old_step_images = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   $action = $_POST['action'] ?? '';
@@ -26,13 +28,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     $ingredient_rows = read_ingredient_rows();
     $errors = array_merge($errors, validate_ingredients($ingredient_rows));
+    $step_rows = read_step_rows($old_step_images);
+    $errors = array_merge($errors, validate_steps($step_rows));
 
     // AI Use: Structure guided by Claude (Anthropic), built and tested by me.
     if (empty($errors)) {
       $main_image = null;
       try {
         $main_image = process_image_upload($_FILES['main_image'] ?? null, null, false, __DIR__ . '/uploads');
+        $step_rows = process_step_images($step_rows, __DIR__ . '/uploads');
       } catch (RuntimeException $e) {
+        if ($main_image !== null) {
+          delete_uploaded_file($main_image, __DIR__ . '/uploads'); // the NEW file, since the DB never saved it
+        }
         $errors[] = $e->getMessage();
       }
       
@@ -43,11 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
           mysqli_execute_query($conn, 'INSERT INTO recipes (title, subtitle, category_id, servings, main_image) VALUES (?, ?, ?, ?, ?)', [$title, $subtitle, $category, $servings, $main_image]);
           $new_id = mysqli_insert_id($conn);
           save_ingredients($conn, $new_id, $ingredient_rows);
+          save_steps($conn, $new_id, $step_rows);
           mysqli_commit($conn);
         } catch (mysqli_sql_exception $e) {
           mysqli_rollback($conn);
           if ($main_image !== null) {
             delete_uploaded_file($main_image, __DIR__ . '/uploads'); // the NEW file, since the DB never saved it
+          }
+          $new_uploads = array_diff(array_column($step_rows, 'image'), $old_step_images);
+          foreach ($new_uploads as $new_upload) {
+            delete_uploaded_file($new_upload, __DIR__ . '/uploads');
           }
           server_error($e);
         }
@@ -60,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 }
 
 $ingredient_rows[] = ['quantity' => '', 'unit' => '', 'name' => '']; // one blank row for adding
+$step_rows[] = ['title' => '', 'instructions' => '', 'image' => null]; // one blank row for adding
 
 $form_action = 'create-recipe.php';
 $submit_label = 'Create Recipe';

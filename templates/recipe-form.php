@@ -13,6 +13,7 @@ declare(strict_types=1);
 //   $servings         int|false     servings (1 to 12)
 //   $categories       array         every category, from all_categories()
 //   $ingredient_rows  array         ingredient rows (quantity, unit, name), incl. the blank row
+//   $step_rows        array         step rows (title, instructions, image), incl. the blank row
 //   $current_image    ?string       current main image path (null = none)
 
 ?>
@@ -56,7 +57,33 @@ declare(strict_types=1);
         <input type="text" name="ingredients[__INDEX__][name]" aria-label="Ingredient" placeholder="Ingredient">
       </div>
     </template>
-    <button type="button" id="add-ingredient">Add +</button>
+    <button type="button" id="add-ingredient">Add Ingredient +</button>
+  </fieldset>
+  <fieldset>
+    <legend>Steps</legend>
+    <div id="step-rows">
+      <?php foreach ($step_rows as $i => $step): ?>
+        <div class="step-row">
+          <h3>Step <?= (int)$i + 1 ?></h3>
+          <input type="text" name="steps[<?= (int)$i ?>][title]" value="<?= e($step['title'] ?? '') ?>" aria-label="Step Title" placeholder="Step Title">
+          <textarea name="steps[<?= (int)$i ?>][instructions]" rows="4" aria-label="Step Instructions" placeholder="Step Instructions"><?= e($step['instructions']) ?></textarea>
+          <?php if ($step['image']): ?>
+            <img src="<?= e($step['image']) ?>" alt="Step <?= (int)$i + 1 ?>" style="max-width: 200px;">
+            <input type="hidden" name="steps[<?= (int)$i ?>][current_image]" value="<?= e($step['image']) ?>">
+            <label><input type="checkbox" name="steps[<?= (int)$i ?>][remove_image]" value="1"> Remove image</label>
+          <?php endif; ?>
+          <input type="file" name="step_image[<?= (int)$i ?>]" accept="image/jpeg, image/png, image/webp" aria-label="Step Image">
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <template id="step-template">
+      <div class="step-row">
+        <input type="text" name="steps[__INDEX__][title]" aria-label="Step Title" placeholder="Step Title">
+        <textarea name="steps[__INDEX__][instructions]" rows="4" aria-label="Step Instructions" placeholder="Step Instructions"></textarea>
+        <input type="file" name="step_image[__INDEX__]" accept="image/jpeg, image/png, image/webp" aria-label="Step Image">
+      </div>
+    </template>
+    <button type="button" id="add-step">Add Step +</button>
   </fieldset>
   <label for="main_image">Main Recipe Image:</label>
   <input type="file" id="main_image" name="main_image" accept="image/jpeg, image/png, image/webp">
