@@ -4,6 +4,11 @@ require __DIR__ . '/inc/require-login.php';
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
+// AI [A10, A12]: asked whether create should share the edit page's form, then how to save it — Claude Opus 5.5,
+// 2026-11-27 to 2026-11-28. Guided: I wrote this page from Claude's steps; Claude reviewed it and wrote the numbered comments [A14].
+// Create a new recipe. Same shared form and flow as edit-recipe.php, but everything starts blank and the save is an INSERT.
+// 
+// Blank starting values for the shared form
 $categories = all_categories($conn);
 $errors = [];
 $title = '';
@@ -12,18 +17,21 @@ $category= 0;
 $servings = 2;
 $ingredient_rows = [];
 $step_rows = [];
+// A new recipe owns no images yet, so no hidden current_image is ever trusted
 $old_step_images = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   $action = $_POST['action'] ?? '';
 
   if ($action ==='save') {
+    // 1. Read and clean everything that was submitted
     $form = read_recipe_form();
     $title = $form['title'];
     $subtitle = $form['subtitle'];
     $category = $form['category'];
     $servings = $form['servings'];
 
+    // 2. Validate it all; any error skips the save and re-shows the form with what was typed
     $errors = validate_recipe($conn, $title, $subtitle, $category, $servings);
 
     $ingredient_rows = read_ingredient_rows();
@@ -31,29 +39,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     $step_rows = read_step_rows($old_step_images);
     $errors = array_merge($errors, validate_steps($step_rows));
 
-    // AI Use: Structure guided by Claude (Anthropic), built and tested by me.
+    // AI [A11, A12]: guided — same image handling as edit-recipe.php
     if (empty($errors)) {
+      // 3. Images: save new uploads now, before the DB transaction (a rollback can't undo a file)
       $main_image = null;
       try {
         $main_image = process_image_upload($_FILES['main_image'] ?? null, null, false, __DIR__ . '/uploads');
         $step_rows = process_step_images($step_rows, __DIR__ . '/uploads');
       } catch (RuntimeException $e) {
+        // An invalid file: remove a new main image saved just before it, then show the message on the form
         if ($main_image !== null) {
           delete_uploaded_file($main_image, __DIR__ . '/uploads'); // the NEW file, since the DB never saved it
         }
         $errors[] = $e->getMessage();
       }
       
-      // AI use: INSERT, mysqli_insert_id and transaction with rollback suggested by Claude (Anthropic), reviewed and tested by me
+      // AI [A10]: guided — Claude suggested INSERT, then mysqli_insert_id() for the new id, all in one transaction; I wrote it.
+      // 4. Insert the recipe, then its ingredients and steps using the new id, all in one transaction
       if (empty($errors)) {
         mysqli_begin_transaction($conn);
         try {
           mysqli_execute_query($conn, 'INSERT INTO recipes (title, subtitle, category_id, servings, main_image) VALUES (?, ?, ?, ?, ?)', [$title, $subtitle, $category, $servings, $main_image]);
+          // The id MySQL just gave the new recipe (AUTO_INCREMENT); ingredients and steps need it
           $new_id = mysqli_insert_id($conn);
           save_ingredients($conn, $new_id, $ingredient_rows);
           save_steps($conn, $new_id, $step_rows);
           mysqli_commit($conn);
         } catch (mysqli_sql_exception $e) {
+          // Failed: nothing was saved, so every new upload (main and steps) is unused. Delete them, then show the error page
           mysqli_rollback($conn);
           if ($main_image !== null) {
             delete_uploaded_file($main_image, __DIR__ . '/uploads'); // the NEW file, since the DB never saved it
@@ -65,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
           server_error($e);
         }
 
+        // Done: show the new recipe
         header('Location: recipe.php?id=' . $new_id);
         exit;
       }
@@ -72,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   }
 }
 
+// Add one blank row of each so there's always room to add (JS Add buttons can add more)
 $ingredient_rows[] = ['quantity' => '', 'unit' => '', 'name' => '']; // one blank row for adding
 $step_rows[] = ['title' => '', 'instructions' => '', 'image' => null]; // one blank row for adding
 
@@ -89,11 +104,12 @@ $current_image = null;
   <link rel="stylesheet" href="css/style.css">
   <script src="js/edit-recipe.js" defer></script>
 </head>
-<body>
-  <h1>Create Recipe</h1>
+<body class="admin-page">
+  <?php require __DIR__ . '/templates/header.php'; ?>
+  <div class="page-intro">
+    <h1>Create Recipe</h1>
+    <h2 class="page-subtitle">Add a new recipe with its ingredients, steps and photos</h2>
+  </div>
   <?php require __DIR__ . '/templates/recipe-form.php'; ?>
-  <nav><a href="index.php">Back to home</a></nav>
-  <nav><a href="recipes.php">Browse all recipes</a></nav>
-  <nav><a href="log-out.php">Log Out</a></nav>
 </body>
 </html>

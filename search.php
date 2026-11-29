@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 
-// AI use: search query and results drafted with Claude (Anthropic), reviewed and tested by me.
+// AI [A3]: search page written by Claude for the alpha — Claude Opus 5.5, 2026-10-20. I typed and tested it.
+// The centered title and search form markup are from [A16].
 
+require_once __DIR__ . '/inc/session.php';
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
@@ -42,27 +44,33 @@ if (isset($_GET['q'])) {
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Recipe Search</h1>
-  <nav><a href="index.php">Back to home</a></nav>
+  <?php require __DIR__ . '/templates/header.php'; ?>
+  <div class="page-intro">
+    <h1>Recipe Search</h1>
+    <h2 class="page-subtitle">Find recipes by title, ingredient or category</h2>
+  </div>
 
   <?php if (!empty($errors)): ?>
-    <ul>
+    <ul class="error centered">
       <?php foreach ($errors as $error): ?>
         <li><?= e($error) ?></li>
       <?php endforeach; ?>
     </ul>
   <?php endif; ?>
 
-  <form action="search.php" method="get">
-    <label for="search-input">Search for a recipe:</label>
-    <input type="text" id="search-input" name="q" value="<?= e($q) ?>" required>
-    <button type="submit">Search</button>
+  <?php // Same centered search form as the home page (styles: .search-form in css/style.css) ?>
+  <form class="search-form" action="search.php" method="get">
+    <label for="search-input">Search for a recipe</label>
+    <div class="search-row">
+      <input type="text" id="search-input" name="q" value="<?= e($q) ?>" required>
+      <button type="submit">Search</button>
+    </div>
   </form>
 
   <?php if ($success): ?>
-    <p><?= count($recipes) ?> result(s) for "<?= e($q) ?>"</p>
+    <p class="result-count"><?= count($recipes) ?> result(s) for "<?= e($q) ?>"</p>
     <?php if (count($recipes) === 0): ?>
-      <p>No recipes match that search. Try an ingredient like "garlic" or a category like "beef".</p>
+      <p class="centered">No recipes match that search. Try an ingredient like "garlic" or a category like "beef".</p>
     <?php else: ?>
       <?php require __DIR__ . '/inc/recipe-list.php'; ?>
     <?php endif; ?>

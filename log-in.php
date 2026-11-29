@@ -3,16 +3,20 @@
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
-session_start();
+// AI [A15]: asked to remove registration and harden the session — Claude Opus 5.5, 2026-11-28. Written by Claude:
+// the session.php line, the redirect for logged-in users, and removing the register form.
+// Registration was removed for the final: the only account is the seeded admin, so nobody else can reach the admin pages.
+require_once __DIR__ . '/inc/session.php';
 
-if(isset($_SESSION['user_id'])){
+// Already logged in: go straight to the admin page
+if (is_logged_in()) {
   header('Location: admin.php');
   exit;
 }
 
 $error = '';
-$message ='';
 
+// AI [A5]: guided — I wrote the login check from the week 6 lecture (Claude Opus 5.5 reviewed it, 2026-11-05)
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   $email = trim($_POST['email'] ?? '');
   $plain = $_POST['password'] ?? '';
@@ -31,24 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     $error = 'Invalid email or password';
   }
-
-  if ($action === 'register'){
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-      $error = 'Invalid email format';
-    }
-    elseif(mb_strlen($plain) < 8) {
-      $error = 'Password must be at least 8 characters long';
-    }
-    else {
-      try {
-        $hash = password_hash($plain, PASSWORD_DEFAULT);
-        mysqli_execute_query($conn, 'INSERT INTO users (email, password_hash) VALUES (?, ?)', [$email, $hash]);
-        $message = 'Registration successful. You can now log in.';
-      } catch (mysqli_sql_exception $e) {
-        $error = 'That email is already registered. Please log in or use a different email.';
-      }
-    }
-  }
 }
 
 ?>
@@ -58,34 +44,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UXID241 Recipe Site Login/Registration</title>
+  <title>UXID241 Recipe Site Log In</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Log In</h1>
-  <p>Use this page to log in or register for an account</p>
-  <form action="log-in.php" method="post">
-    <label for="login-email">Email:</label>
-    <input type="email" id="login-email" name="email" required>
-    <label for="login-password">Password:</label>
-    <input type="password" id="login-password" name="password" required>
+  <?php require __DIR__ . '/templates/header.php'; ?>
+  <div class="page-intro">
+    <h1>Log In</h1>
+    <h2 class="page-subtitle">Admin log in. Visitors don't need an account to browse or search recipes.</h2>
+  </div>
+  <?php if ($error): ?>
+    <p class="error centered"><?= e($error) ?></p>
+  <?php endif; ?>
+  <?php // AI [A16]: page intro and .field wrappers written by Claude — Claude Opus 5.5, 2026-11-29 ?>
+  <form class="login-form" action="log-in.php" method="post">
+    <div class="field">
+      <label for="login-email">Email:</label>
+      <input type="email" id="login-email" name="email" required>
+    </div>
+    <div class="field">
+      <label for="login-password">Password:</label>
+      <input type="password" id="login-password" name="password" required>
+    </div>
     <button type="submit" name="action" value="login">Log In</button>
   </form>
-  <h1>Register</h1>
-  <form action="log-in.php" method="post">
-    <label for="register-email">Email:</label>
-    <input type="email" id="register-email" name="email" required>
-    <label for="register-password">Password:</label>
-    <input type="password" id="register-password" name="password" minlength="8" required>
-    <button type="submit" name="action" value="register">Register</button>
-  </form>
-  <?php if ($error): ?>
-    <p class="error"><?= e($error) ?></p>
-  <?php endif; ?>
-  <?php if ($message): ?>
-    <p class="message"><?= e($message) ?></p>
-  <?php endif; ?>
-  <nav><a href="index.php">Back to home</a></nav>
-  <nav><a href="recipes.php">Browse all recipes</a></nav>
 </body>
 </html>

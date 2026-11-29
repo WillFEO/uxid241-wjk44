@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 
-// AI use: drafted with Claude (Anthropic), reviewed and tested by me.
+// AI [A2, A3]: written by Claude in the week 3 guide and updated for the alpha — Claude Opus 5.5, 2026-10-15 and 2026-10-20.
+// I typed and tested it. The centered title markup is from [A16].
 
+require_once __DIR__ . '/inc/session.php';
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
@@ -22,13 +24,17 @@ try {
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Recipes</h1>
-  <nav><a href="index.php">Back to Home</a></nav>
+  <?php require __DIR__ . '/templates/header.php'; ?>
+  <div class="page-intro">
+    <h1>Recipes</h1>
+    <?php if (count($recipes) === 0): ?>
+      <h2 class="page-subtitle">No recipes yet.</h2>
+    <?php else: ?>
+      <h2 class="page-subtitle">Showing <?= count($recipes) ?> recipes</h2>
+    <?php endif; ?>
+  </div>
 
-  <?php if (count($recipes) === 0): ?>
-    <p>No recipes yet.</p>
-  <?php else: ?>
-    <p>Showing <?= count($recipes) ?> recipes.</p>
+  <?php if (count($recipes) > 0): ?>
     <?php require __DIR__ . '/inc/recipe-list.php'; ?>
   <?php endif; ?>
 </body>

@@ -1,8 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// AI use: drafted with Claude (Anthropic), reviewed and tested by me.
+// AI [A3, A4, A16]: written by Claude — Claude Opus 5.5. Grid from the alpha (2026-10-20), recipe links from week 5,
+// whole-card links and the card footer from the styling review (2026-11-29). I reviewed and tested it.
 // Shared recipe grid. The page that requires this sets $recipes first.
+// The whole card is one link, so a click anywhere on it opens the recipe.
+// The footer (servings on the left, category tag on the right) is pushed to the bottom of the card by the CSS,
+// so it lines up across a row even when the subtitles are different lengths.
 ?>
 <ul class="recipe-grid">
   <?php foreach ($recipes as $recipe): ?>
@@ -12,9 +16,12 @@ declare(strict_types=1);
           <img src="<?= e($recipe['main_image']) ?>" alt="">
         <?php endif; ?>
         <h2><?= e($recipe['title']) ?></h2>
+        <p><?= e($recipe['subtitle'] ?? '') ?></p>
+        <span class="card-footer">
+          <span class="servings">Serves <?= (int) $recipe['servings'] ?></span>
+          <span class="tag"><?= e($recipe['category']) ?></span>
+        </span>
       </a>
-      <p><?= e($recipe['subtitle'] ?? '') ?></p>
-      <p class="servings">Serves <?= (int) $recipe['servings'] ?></p>
     </li>
   <?php endforeach; ?>
 </ul>

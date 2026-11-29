@@ -1,5 +1,6 @@
 -- schema.sql: exported from phpMyAdmin. Creates the cookbook database (categories, recipes, ingredients, steps, users) with seed data.
--- AI use: schema and seed rows drafted with Claude (Anthropic) from my recipe workbook, then loaded and exported by me.
+-- AI [A1-A5]: tables and seed rows written by Claude (Claude Opus 5.5, 2026-10-15 to 2026-11-05) from my recipe workbook,
+-- whose gap-filling content is also AI-written [A1]. I loaded the schema in phpMyAdmin and exported this file.
 
 -- phpMyAdmin SQL Dump
 -- version 5.2.1

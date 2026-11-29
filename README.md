@@ -4,6 +4,27 @@
 
 A server-side online cookbook built with PHP and MySQL for UXID241 (Scripting for IDM II) at Drexel University. As of the beta, visitors can browse all 40 recipes, search them by keyword, and open any recipe to see its ingredients and step-by-step photos, all without logging in. Admins log in to a session-protected area where they can add, edit, and delete recipes. Every database query that uses visitor or admin input goes through a prepared statement, passwords are stored only as `password_hash` hashes, and everything printed to the page is escaped with `htmlspecialchars`.
 
+## AI use
+
+- **Claude (Anthropic, Claude Opus 5.5).** This is the only AI tool I used, all term, through the Claude app. My full list of requests, paraphrased, with dates and who wrote what, is in [AI-LOG.md](AI-LOG.md). Every AI-assisted block in the code has a comment like `// AI [A12]: ...` that points to its log entry and says either **written by Claude** or **guided**. Guided means I wrote the code myself from Claude's steps, explanations or generic examples, and Claude reviewed it.
+  - **Written by Claude:**
+    - The database tables and seed data, made from my recipe workbook.
+    - The week 3 to week 5 starter code: the connection, the list, search and recipe pages, and the read queries in `inc/functions.php`.
+    - `inc/session.php`, `templates/header.php` and `inc/recipe-list.php`.
+    - All of the CSS and the page layout markup.
+    - The textarea sizing script.
+    - Most of the explanatory comments.
+    - `process_step_images()`.
+  - **Guided (I wrote it):**
+    - Login, logout and the admin guard (week 6).
+    - Create, edit and delete (beta).
+    - The image upload and its validation (week 8, following the lecture).
+    - The final project's ingredient and step editing, the shared form, the create page, the step image handling, the transactions and file cleanup, and `delete_recipe()`.
+    - The "Add +" buttons.
+  - **Recipe content:** Claude turned the course PDFs into my recipe workbook. It also wrote the content the professor left out on purpose (missing ingredients, step titles, one step, three title-only recipes and the categories), which the professor allowed. The workbook marks every AI-written row.
+- **Not from AI:** the `mysqli_execute_query()` fallback for older PHP in `inc/functions.php` came from a classmate's Canvas post. Claude only suggested keeping one shared copy of it.
+- **No AI used for:** setting up XAMPP, phpMyAdmin and GitHub, importing and exporting the database, deploying to the Drexel server, testing, or choosing the site's look (the fonts, colors and layout changes were my requests; Claude wrote the CSS to match).
+
 ## How to run locally
 
 1. Install XAMPP (Windows/macOS/Linux) or MAMP (macOS/Windows) and start **Apache** and **MySQL**.
@@ -61,14 +82,3 @@ Files are stored in `uploads/`, which holds an `.htaccess` that denies any PHP-t
 - `steps`: one row per step (step number, title, instructions, image path), with `recipe_id` a foreign key to `recipes.id`.
 - `ingredients`: one row per ingredient line (quantity, unit, name, sort order), with `recipe_id` a foreign key to `recipes.id`.
 - `users`: one row per account (unique email, `password_hash`, created date). Passwords are stored only as a `password_hash` result.
-
-## AI Use
-
-- Claude (Anthropic, Claude Opus 5.5) — general consultant, answering any questions about PHP setup. Used as a guide/teacher, looking at my code and given class materials and explaining concepts/giving code examples.
-- Claude (Anthropic) was used during Week 3 to draft a step-by-step guide and example code for `schema.sql`, `inc/db.php`, `inc/config-example.php`, and `recipes.php`. I typed, ran, and tested the code myself. AI-assisted blocks are marked with an "AI use" comment in the file.
-- Claude (Anthropic) was used during Week 4 (alpha) to draft the three-table schema and seed data from my recipe workbook, `inc/functions.php` (JOIN and search queries), `inc/recipe-list.php`, the error handling in `inc/db.php`, and the updated `recipes.php` and `search.php`, along with a guide explaining each part. It also reviewed my finished repo against the alpha requirements, and suggested the `servings` column and a fix for non-text search input. I loaded the schema, exported it from phpMyAdmin, and tested the pages myself.
-- Claude (Anthropic) was used during Week 5 to draft the `steps` table and image-path data from my recipe workbook, the `find_recipe`, `recipe_ingredients` and `recipe_steps` functions, `recipe.php`, and the recipe links in `inc/recipe-list.php`. I ran the database update, exported the schema, and tested the pages myself.
-- Claude (Anthropic) was used during Week 6 as a guide while I wrote the login, registration, admin and logout pages myself: it explained the lecture concepts, reviewed my code against the lecture and pointed out bugs to fix. It also wrote the form and message styles in `css/style.css` (marked with an "AI use" comment) and this README update.
-- Claude (Anthropic) was used during Week 7 (beta) as a guide while I wrote the create, edit and delete features myself: it broke the work into steps, explained concepts (validation, Post/Redirect/Get, array destructuring, deleting child rows before the recipe), reviewed my code and pointed out bugs. It suggested the category dropdown, the POST delete form, the insert/redirect pattern and the category check in `validate_recipe()` (each marked with an "AI use" comment), wrote the admin list and dropdown styles in `css/style.css`, and drafted this README update.
-- Claude (Anthropic) was used during Week 8 as a guide while I built the image upload myself: it broke the lecture's upload gates into steps, explained `$_FILES`, upload error codes, try/catch with `RuntimeException` and how `move_uploaded_file` names the file, reviewed my code and pointed out bugs. The structure of `save_upload()`, `make_safe_name()`, `delete_uploaded_file()` and the upload/remove block in `edit-recipe.php` follows its guidance (marked with "AI use" comments). It also drafted this README update.
-- Seed data (recipe titles, subtitles, categories, servings and ingredients) comes from the course recipe PDFs, organized in my recipe workbook.

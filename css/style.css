@@ -1,6 +1,8 @@
 /* style.css: one stylesheet for every page.
-   AI use: drafted with Claude (Anthropic), reviewed and tested by me. */
+   AI [A4, A5, A6, A15, A16]: written by Claude (Claude Opus 5.5), 2026-10-29 to 2026-11-29. I chose the look,
+   asked for each change, and reviewed it on desktop and phone. Each section below names its log entry. */
 
+/* AI [A4]: base styles (fonts, colors, layout) written by Claude, 2026-10-29 */
 /* Fonts, loaded from the repo's fonts folder (paths are relative to this file) */
 @font-face {
   font-family: "Patrick Hand";
@@ -37,6 +39,12 @@
 }
 
 /* Base */
+/* 100vw includes the scrollbar, so the full-width header could poke a few pixels past the window;
+   clip hides that sideways overflow without breaking the sticky header */
+html {
+  overflow-x: clip;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -89,31 +97,206 @@ img {
   border-radius: 8px;
 }
 
+/* Every link uses the body font, in bold (only the logo and headings use Patrick Hand) */
 a {
   color: var(--green);
+  font-weight: bold;
 }
 
 a:hover {
   color: var(--ink);
 }
 
-/* Navigation links along the top of a page */
-nav {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  font-family: "Patrick Hand", cursive;
-  font-size: 1.25rem;
+/* AI [A16]: shared hover transitions written by Claude, 2026-11-29 */
+/* Every link and button fades between its normal and hover colors instead of switching instantly
+   (same timing as the header links) */
+a,
+button,
+input[type="file"]::file-selector-button {
+  transition: background-color 0.15s linear, color 0.15s linear, border-color 0.15s linear;
 }
 
-/* AI use: form and message styles below written with Claude (Anthropic), Week 6. */
-/* Every form (search, log in, register): label, box and button stacked in a column, capped at 400px wide */
+/* AI [A15, A16]: site header written by Claude, 2026-11-28, restyled 2026-11-29 */
+/* Site header (templates/header.php): a solid green bar with the brand on the left and the links on the right.
+   position: sticky keeps it pinned to the top of the window while the page scrolls.
+   The body is capped at 1100px, so the side margins pull the bar out to the full window width,
+   and the matching side padding keeps the logo and links lined up with the page content. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: -24px calc(50% - 50vw) 40px;
+  padding: 18px calc(50vw - 50%);
+  background-color: var(--green);
+  border-bottom: 5px solid var(--yellow);
+  box-shadow: 0 2px 8px rgb(22 25 37 / 25%);
+}
+
+.brand {
+  color: var(--cream);
+  font-family: "Patrick Hand", cursive;
+  font-size: 2rem;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--yellow);
+}
+
+/* The links form one row of boxed controls with a thin cream line between each box.
+   On narrow phones the row can wrap onto a second line instead of overflowing. */
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  border: 2px solid var(--cream);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 1.05rem;
+}
+
+.site-header nav a {
+  padding: 8px 18px;
+  border-left: 2px solid var(--cream);
+  color: var(--cream);
+  text-decoration: none;
+  transition: background-color 0.15s linear, color 0.15s linear;
+}
+
+.site-header nav a:first-child {
+  border-left: none;
+}
+
+.site-header nav a:hover {
+  background-color: var(--cream);
+  color: var(--green);
+}
+
+/* The page you're on (aria-current, set in templates/header.php) is filled in yellow */
+.site-header nav a[aria-current="page"] {
+  background-color: var(--yellow);
+  color: var(--ink);
+}
+
+/* Admin-only links get a small yellow dot so they stand out from the public ones */
+.nav-admin::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background-color: var(--yellow);
+  vertical-align: middle;
+}
+
+/* On the current page the link is filled yellow, so its dot turns green to stay visible */
+.site-header nav a[aria-current="page"].nav-admin::before {
+  background-color: var(--green);
+}
+
+/* Phones: the brand sits above the links, and the link boxes share the full width evenly */
+@media (max-width: 700px) {
+  .site-header {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .brand {
+    font-size: 1.6rem;
+  }
+
+  /* Five boxes don't fit in one row on a phone, so each link becomes its own outlined box
+     and the row wraps cleanly onto a second line */
+  .site-header nav {
+    width: 100%;
+    gap: 6px;
+    border: none;
+    border-radius: 0;
+    font-size: 0.95rem;
+  }
+
+  .site-header nav a,
+  .site-header nav a:first-child {
+    flex: 1 1 auto;
+    padding: 6px 10px;
+    border: 2px solid var(--cream);
+    border-radius: 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+/* AI [A16]: centered page titles written by Claude, 2026-11-29 */
+/* Every page's title block: a centered h1 with an h2 subtitle under it */
+.page-intro {
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.page-intro h1 {
+  margin-bottom: 8px;
+}
+
+.page-intro .page-subtitle {
+  margin: 0 auto 8px;
+  max-width: 700px;
+  font-size: 1.6rem;
+}
+
+.page-intro p {
+  margin: 8px 0 0;
+}
+
+.centered {
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 2.4rem;
+  }
+
+  .page-intro .page-subtitle {
+    font-size: 1.35rem;
+  }
+}
+
+/* AI [A5]: form and message styles written by Claude, 2026-11-05 */
+/* Every form (search, log in, recipe form): fields and button stacked in a column, capped at 400px wide */
 form {
   display: flex;
   flex-direction: column;
   max-width: 400px;
-  gap: 12px;
+  gap: 20px;
   margin-bottom: 24px;
+}
+
+/* AI [A16]: .field spacing written by Claude, 2026-11-29 */
+/* One label + box pair: the label sits close above its box (4px), while the form's gap spaces the pairs apart */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  line-height: 1.3;
+}
+
+/* The log in form is centered on its page */
+.login-form {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.login-form button {
+  margin-top: 4px;
 }
 
 form label {
@@ -121,7 +304,8 @@ form label {
 }
 
 form input,
-form select {
+form select,
+form textarea {
   padding: 8px 12px;
   border: 2px solid var(--green);
   border-radius: 8px;
@@ -136,14 +320,131 @@ form button {
   border-radius: 8px;
   background-color: var(--yellow);
   color: var(--ink);
-  font-family: "Patrick Hand", cursive;
-  font-size: 1.25rem;
+  font-family: inherit; /* buttons don't inherit the page font on their own */
+  font-size: 1rem;
+  font-weight: bold;
   cursor: pointer;
 }
 
 form button:hover {
   background-color: var(--green);
   color: var(--cream);
+}
+
+/* Dropdowns ignore line-height, so their height is set to match the text boxes (one text line + padding + border) */
+form select {
+  height: calc(1.6em + 20px);
+}
+
+/* AI [A16]: file input styles written by Claude, 2026-11-29 */
+/* File inputs ("Choose file / No file chosen"): no box around them, and the browser's button
+   is restyled as an outlined green button so it matches the rest of the site */
+form input[type="file"] {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.95rem;
+}
+
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 16px;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--green);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background-color: var(--green);
+  color: var(--cream);
+}
+
+/* AI [A16]: custom checkbox written by Claude, 2026-11-29 */
+/* Checkboxes: the browser's default box is replaced with a larger rounded box in the site colors.
+   When checked it fills green and shows a cream check mark (an inline SVG background image). */
+form input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--green);
+  border-radius: 6px;
+  background-color: var(--cream);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 0.15s linear;
+}
+
+form input[type="checkbox"]:hover {
+  background-color: var(--card);
+}
+
+form input[type="checkbox"]:checked {
+  background-color: var(--green);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23eddfc9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: center;
+  background-size: 18px;
+  background-repeat: no-repeat;
+}
+
+form input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* A checkbox label (box + text): flex centers the text on the box */
+label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* Old Standard TT sits a little high in its line, so the box moves up 2px to line up with the text's middle */
+label.checkbox input[type="checkbox"] {
+  position: relative;
+  top: -2px;
+}
+
+/* AI [A16]: centered search form written by Claude, 2026-11-29 */
+/* Search form (home and search pages): a larger centered label, then the box and button side by side */
+.search-form {
+  max-width: 600px;
+  margin: 0 auto 40px;
+  gap: 12px;
+}
+
+.search-form label {
+  font-family: "Patrick Hand", cursive;
+  font-size: 2rem;
+  font-weight: normal;
+  text-align: center;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* flex: 1 and min-width: 0 let the box take the leftover width without pushing the button off small screens */
+.search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-row button {
+  align-self: stretch;
+}
+
+/* Home page: the big "Browse all recipes" button, centered above the search */
+.hero-action {
+  margin-bottom: 48px;
+  text-align: center;
 }
 
 /* Messages above the log in / register forms */
@@ -178,15 +479,31 @@ form button:hover {
   }
 }
 
+/* AI [A16]: clickable cards, hover lift and card footer written by Claude, 2026-11-29 */
+/* The whole card is one link (inc/recipe-list.php). The card and its link are flex columns,
+   so the footer's margin-top: auto pushes servings and category to the bottom of every card. */
 .recipe-card {
-  padding: 16px;
+  display: flex;
   border-top: 6px solid var(--yellow);
   border-radius: 8px;
   background-color: var(--card);
+  transition: transform 0.2s linear, box-shadow 0.2s linear;
+}
+
+/* Hover (or keyboard focus): the card lifts a few pixels and gets a soft shadow */
+.recipe-card:hover,
+.recipe-card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgb(22 25 37 / 18%);
 }
 
 .recipe-card a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px;
   color: var(--ink);
+  font-weight: normal;
   text-decoration: none;
 }
 
@@ -205,29 +522,127 @@ form button:hover {
 }
 
 .recipe-card p {
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* Servings and tags use the heading font (Patrick Hand), which reads more clearly at small sizes */
 .servings {
   color: var(--green);
-  font-weight: bold;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.15rem;
 }
 
-/* Single recipe page */
-.meta,
+/* Small rounded label (category on cards, category and servings on a recipe page) */
+.tag {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background-color: var(--green);
+  color: var(--cream);
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+/* "N result(s) for ..." line on the search page */
+.result-count {
+  margin-bottom: 24px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* AI [A16]: recipe page layout written by Claude, 2026-11-29 */
+/* Single recipe page (recipe.php) */
 .ingredients {
   font-weight: bold;
 }
 
 /* Yellow offset block behind every photo on a recipe page */
 .recipe-page img {
-  margin-bottom: 24px;
   box-shadow: 8px 8px 0 var(--yellow);
+}
+
+/* Top "info island" and the ingredients section: one column on phones, two side by side from 800px up */
+.recipe-hero,
+.recipe-ingredients {
+  display: grid;
+  gap: 24px 40px;
+  align-items: center;
+  margin-bottom: 48px;
+}
+
+.recipe-hero {
+  padding: 24px;
+  border-top: 6px solid var(--yellow);
+  border-radius: 8px;
+  background-color: var(--card);
+}
+
+.recipe-hero img,
+.recipe-ingredients img {
+  width: 100%;
+  margin: 0;
+}
+
+.recipe-hero img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.recipe-info h1 {
+  margin-bottom: 8px;
+}
+
+.recipe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recipe-tags .tag {
+  padding: 4px 16px;
+  font-size: 1.2rem;
+}
+
+.recipe-ingredients ul {
+  margin-bottom: 0;
+}
+
+/* The ingredients photos have transparent backgrounds, so they get a white card behind them
+   instead of blending into the page color */
+.recipe-ingredients img {
+  padding: 16px;
+  background-color: #fff;
+}
+
+/* "Ingredients" and "Steps" are bigger than the individual step titles so the sections stand out */
+.recipe-ingredients h2,
+.steps-heading {
+  font-size: 2.75rem;
+}
+
+@media (min-width: 800px) {
+  .recipe-hero,
+  .recipe-ingredients {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .subtitle {
   font-size: 1.3rem;
   font-style: italic;
+}
+
+.steps-heading {
+  margin-top: 16px;
 }
 
 .step {
@@ -236,14 +651,27 @@ form button:hover {
   border-top: 2px solid var(--green);
 }
 
-.step img {
-  max-width: 550px;
+.step h3 {
+  font-size: 1.9rem;
 }
 
-/* AI use: admin recipe list styles written with Claude (Anthropic), Week 7. */
+.step img {
+  max-width: min(550px, 100%); /* never wider than the screen on phones */
+  margin-bottom: 24px;
+}
+
+/* Desktop: more breathing room between steps */
+@media (min-width: 800px) {
+  .step {
+    margin-bottom: 56px;
+    padding-top: 24px;
+  }
+}
+
+/* AI [A6]: admin recipe list styles written by Claude, 2026-11-11 */
 /* Admin "Manage All Recipes" list: one row per recipe, title on the left, Edit and Delete on the right, thin line between rows */
 .admin-list {
-  max-width: 800px;
+  margin-bottom: 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--green);
@@ -274,15 +702,17 @@ form button:hover {
   margin: 0;
 }
 
+/* Old Standard TT sits high in its line box, so the top padding is a bit larger than the bottom to center the text */
 .admin-edit,
 .admin-list .admin-delete {
-  padding: 4px 16px;
+  padding: 6px 16px 2px;
   border: 2px solid var(--green);
   border-radius: 8px;
   background-color: transparent;
   color: var(--green);
-  font-family: "Patrick Hand", cursive;
-  font-size: 1.1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
   line-height: 1.4;
   text-decoration: none;
   cursor: pointer;
@@ -300,5 +730,271 @@ form button:hover {
 
 .admin-list .admin-delete:hover {
   background-color: var(--red);
+  color: var(--cream);
+}
+
+
+/* AI [A15]: button links and recipe form layout written by Claude, 2026-11-28 */
+
+/* A link that looks like the yellow form buttons (Edit this recipe, Create a new recipe) */
+.button-link {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 8px;
+  background-color: var(--yellow);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background-color: var(--green);
+  color: var(--cream);
+}
+
+/* Larger yellow button (home page "Browse all recipes").
+   On hover it lifts and gets a soft shadow, the same motion as the recipe cards, while the colors fade like every button. */
+.button-large {
+  padding: 16px 48px;
+  border-radius: 12px;
+  font-size: 1.5rem;
+  transition: background-color 0.2s linear, color 0.2s linear, transform 0.2s linear, box-shadow 0.2s linear;
+}
+
+.button-large:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgb(22 25 37 / 18%);
+}
+
+/* AI [A16]: admin panel card written by Claude, 2026-11-29 */
+/* Admin page: one card holds every admin action, so creating and managing recipes read as one group.
+   The header row has the title and count on the left and the Create button on the right. */
+.admin-panel {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px;
+  border-top: 6px solid var(--yellow);
+  border-radius: 8px;
+  background-color: var(--card);
+}
+
+.admin-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.admin-panel-header h2,
+.admin-panel-header p {
+  margin: 0;
+}
+
+.admin-page .admin-list li {
+  padding: 14px 8px;
+}
+
+/* A light highlight follows the row under the mouse */
+.admin-list li:hover {
+  background-color: var(--cream);
+}
+
+/* Phones: the recipe title gets its own line, with Edit and Delete under it */
+@media (max-width: 600px) {
+  .admin-panel {
+    padding: 16px;
+  }
+
+  .admin-list li {
+    flex-wrap: wrap;
+  }
+
+  .admin-title {
+    flex-basis: 100%;
+  }
+}
+
+/* Create/edit recipe form: wider than the small log in and search forms, centered on the page */
+.form-wrap {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.recipe-form {
+  max-width: none;
+}
+
+/* Category and servings share one row from 600px up */
+.field-pair {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 600px) {
+  .field-pair {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.recipe-form fieldset {
+  min-width: 0; /* fieldsets don't shrink below their content by default, which can overflow phones */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 0; /* the form's own gap already spaces the fieldsets apart */
+  padding: 16px;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+}
+
+.recipe-form legend {
+  padding: 0 8px;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.5rem;
+}
+
+.recipe-form textarea {
+  resize: vertical;
+}
+
+/* Inside a card the boxes turn cream so they stand out from the card's own color */
+.step-row input,
+.step-row textarea {
+  background-color: var(--cream);
+}
+
+/* Phones: each ingredient takes two lines, so the rows get extra space between them
+   so it's clear which quantity and unit belong to which ingredient. From 600px up each ingredient is one line again. */
+#ingredient-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 600px) {
+  #ingredient-rows {
+    gap: 8px;
+  }
+}
+
+/* Phones: quantity and unit share the first line, the ingredient name gets the full second line */
+.ingredient-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ingredient-row input:last-child {
+  grid-column: 1 / -1;
+}
+
+/* Text boxes have a built-in minimum width; this lets them shrink to fit their grid column on small screens */
+.ingredient-row input {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 600px) {
+  .ingredient-row {
+    grid-template-columns: 90px 140px 1fr;
+  }
+
+  .ingredient-row input:last-child {
+    grid-column: auto;
+  }
+}
+
+/* Each step is its own card so long forms stay readable */
+#step-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-top: 4px solid var(--yellow);
+  border-radius: 8px;
+  background-color: var(--card);
+}
+
+.step-row h3 {
+  margin: 0;
+}
+
+/* AI [A16]: image field layout written by Claude, 2026-11-29 */
+/* Image area (steps and main photo): the current image with its caption on the left,
+   then the replace and remove options on the right. Stacks on phones. */
+.image-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  padding: 12px;
+  border: 2px dashed var(--green);
+  border-radius: 8px;
+}
+
+.current-image {
+  flex: 0 0 240px;
+  margin: 0;
+}
+
+.current-image img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  object-fit: cover;
+}
+
+.current-image figcaption {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.image-options {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+
+.image-options input[type="file"] {
+  max-width: 100%;
+}
+
+.image-options .checkbox {
+  margin-top: 8px;
+}
+
+@media (max-width: 500px) {
+  .current-image {
+    flex-basis: 100%;
+  }
+}
+
+.recipe-form > button[type="submit"] {
+  padding: 12px 32px;
+  font-size: 1.2rem;
+}
+
+/* The "Add +" buttons are secondary actions: outlined instead of solid yellow like Save */
+.recipe-form button[type="button"] {
+  border: 2px solid var(--green);
+  background-color: transparent;
+  color: var(--green);
+}
+
+.recipe-form button[type="button"]:hover {
+  background-color: var(--green);
   color: var(--cream);
 }

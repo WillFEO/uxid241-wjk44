@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// AI use: drafted with Claude (Anthropic), reviewed and tested by me.
+// AI [A2]: written by Claude as part of the week 3 guide — Claude Opus 5.5, 2026-10-15.
 // Copy this file to config.php and fill in your own values.
 // config.php is gitignored, so real credentials never reach GitHub.
 

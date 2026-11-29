@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// AI use: drafted with Claude (Anthropic), reviewed and tested by me.
+// AI [A2, A3]: asked for a step-by-step guide to connect to the database — Claude Opus 5.5, 2026-10-15.
+// Written by Claude (the 500 error handling was added in the alpha, 2026-10-20). I typed and tested it.
 
 // Throw an exception on any database error instead of failing silently
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);

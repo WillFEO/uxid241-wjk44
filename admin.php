@@ -13,7 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   $action = $_POST['action'] ?? '';
 
   if ($action === 'delete') {
-    // AI use: delete order (child rows first) and redirect suggested by Claude (Anthropic), reviewed and tested by me
+    // AI [A13]: guided — Claude Opus 5.5, 2026-11-28. The delete moved into delete_recipe(); I wrote this try/catch.
+    // FILTER_VALIDATE_INT gives false for anything that isn't a whole number, so a bad id deletes nothing
     $id = filter_var(post_value('id'), FILTER_VALIDATE_INT);
     if($id) {
       try {
@@ -36,18 +37,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   <title>UXID241 Recipe Site Admin</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <h1>Admin Panel: Logged in as <?= e($user['email']) ?></h1>
-  <p>Welcome to the admin page!</p>
-  <h2>Admin Actions</h2>
-  <h3><a href="create-recipe.php">Create a New Recipe</a></h3>
-  <h3>Manage All Recipes</h3>
+<body class="admin-page">
+  <?php require __DIR__ . '/templates/header.php'; ?>
+  <div class="page-intro">
+    <h1>Admin Panel</h1>
+    <h2 class="page-subtitle">Logged in as <?= e($user['email']) ?></h2>
+  </div>
+  <?php // AI [A16]: asked for the admin actions to feel like one group — Claude Opus 5.5, 2026-11-29. Panel markup written by Claude. ?>
+  <?php // One panel holds every admin action: the header row has the recipe count and the Create button, the list below has Edit and Delete ?>
+  <section class="admin-panel">
+    <div class="admin-panel-header">
+      <div>
+        <h2>Manage Recipes</h2>
+        <p><?= count($all_recipes) ?> recipes on the site</p>
+      </div>
+      <a class="button-link" href="create-recipe.php">Create a new recipe +</a>
+    </div>
   <ul class="admin-list">
     <?php foreach ($all_recipes as $recipe): ?>
       <li>
         <a class="admin-title" href="recipe.php?id=<?= (int)$recipe['id'] ?>"><?= e($recipe['title']) ?></a>
         <a class="admin-edit" href="edit-recipe.php?id=<?= (int)$recipe['id'] ?>">Edit</a>
-        <?php // AI use: POST delete form with hidden id suggested by Claude (Anthropic), reviewed and tested by me ?>
+        <?php // AI [A6]: Claude suggested a POST form with a hidden id for delete (not a GET link) — Claude Opus 5.5, 2026-11-11. I wrote it. ?>
         <form method="post" action="admin.php" onsubmit="return confirm('Are you sure you want to delete this recipe?');">
           <input type="hidden" name="id" value="<?= (int)$recipe['id'] ?>">
           <button class="admin-delete" type="submit" name="action" value="delete">Delete</button>
@@ -55,8 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
       </li>
     <?php endforeach; ?>
   </ul>
-  <nav><a href="index.php">Back to home</a></nav>
-  <nav><a href="recipes.php">Browse all recipes</a></nav>
-  <nav><a href="log-out.php">Log Out</a></nav>
+  </section>
 </body>
 </html>

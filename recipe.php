@@ -1,9 +1,11 @@
 <?php
 declare(strict_types=1);
 
-// AI use: drafted with Claude (Anthropic), reviewed and tested by me.
+// AI [A4]: asked for a page for a single recipe — Claude Opus 5.5, 2026-10-28. Written by Claude; I typed and tested it.
+// Later changes by Claude: the Edit link [A15] and the two-column layout [A16].
 // One full recipe. Which one comes from the URL: recipe.php?id=5
 
+require_once __DIR__ . '/inc/session.php';
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
@@ -40,31 +42,48 @@ if ($recipe === null) {
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="recipe-page">
-  <nav><a href="index.php">Home</a> <a href="recipes.php">All recipes</a></nav>
+  <?php require __DIR__ . '/templates/header.php'; ?>
 
   <?php if ($recipe === null): ?>
     <h1>Recipe not found</h1>
     <p>There is no recipe with that id.</p>
   <?php else: ?>
-    <h1><?= e($recipe['title']) ?></h1>
-    <p class="subtitle"><?= e($recipe['subtitle'] ?? '') ?></p>
-    <?php if ($recipe['main_image'] !== null): ?>
-      <img src="<?= e($recipe['main_image']) ?>" alt="<?= e($recipe['title']) ?>">
-    <?php endif; ?>
-    <p class="meta">Category: <?= e($recipe['category']) ?></p>
-    <p class="meta">Serves <?= (int) $recipe['servings'] ?></p>
+    <?php // AI [A16]: two-column header and ingredients layout written by Claude — Claude Opus 5.5, 2026-11-29 ?>
+    <?php // Top "info island": the dish photo on the left, the base information on the right (stacks on phones) ?>
+    <section class="recipe-hero">
+      <?php if ($recipe['main_image'] !== null): ?>
+        <img src="<?= e($recipe['main_image']) ?>" alt="<?= e($recipe['title']) ?>">
+      <?php endif; ?>
+      <div class="recipe-info">
+        <h1><?= e($recipe['title']) ?></h1>
+        <p class="subtitle"><?= e($recipe['subtitle'] ?? '') ?></p>
+        <p class="recipe-tags">
+          <span class="tag"><?= e($recipe['category']) ?></span>
+          <span class="tag">Serves <?= (int) $recipe['servings'] ?></span>
+        </p>
+        <?php // Only a logged-in admin gets a shortcut to edit this recipe ?>
+        <?php if (is_logged_in()): ?>
+          <p><a class="button-link" href="edit-recipe.php?id=<?= (int) $recipe['id'] ?>">Edit this recipe</a></p>
+        <?php endif; ?>
+      </div>
+    </section>
 
-    <h2>Ingredients</h2>
-    <?php if ($recipe['ingredients_image'] !== null): ?>
-      <img src="<?= e($recipe['ingredients_image']) ?>" alt="Ingredients for <?= e($recipe['title']) ?>">
-    <?php endif; ?>
-    <ul class="ingredients">
-      <?php foreach ($ingredients as $ingredient): ?>
-        <li><?= e(format_ingredient($ingredient)) ?></li>
-      <?php endforeach; ?>
-    </ul>
+    <?php // Ingredients: the heading and list on the left, the ingredients photo on the right ?>
+    <section class="recipe-ingredients">
+      <div>
+        <h2>Ingredients</h2>
+        <ul class="ingredients">
+          <?php foreach ($ingredients as $ingredient): ?>
+            <li><?= e(format_ingredient($ingredient)) ?></li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+      <?php if ($recipe['ingredients_image'] !== null): ?>
+        <img src="<?= e($recipe['ingredients_image']) ?>" alt="Ingredients for <?= e($recipe['title']) ?>">
+      <?php endif; ?>
+    </section>
 
-    <h2>Steps</h2>
+    <h2 class="steps-heading">Steps</h2>
     <?php foreach ($steps as $step): ?>
       <section class="step">
       <h3>
