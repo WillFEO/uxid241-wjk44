@@ -4,8 +4,8 @@ require __DIR__ . '/inc/require-login.php';
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
-// AI [A10, A12]: asked whether create should share the edit page's form, then how to save it — Claude Opus 5.5,
-// 2026-11-27 to 2026-11-28. Guided: I wrote this page from Claude's steps; Claude reviewed it and wrote the numbered comments [A14].
+// AI [A10, A12] — Claude Opus 5.5, 2026-11-27 to 2026-11-28. Prompt (paraphrased): Should create share the edit page's form, and how should it save?
+// Guided: I wrote this page from Claude's steps; Claude reviewed it and wrote the numbered comments [A14].
 // Create a new recipe. Same shared form and flow as edit-recipe.php, but everything starts blank and the save is an INSERT.
 // 
 // Blank starting values for the shared form
@@ -39,7 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     $step_rows = read_step_rows($old_step_images);
     $errors = array_merge($errors, validate_steps($step_rows));
 
-    // AI [A11, A12]: guided — same image handling as edit-recipe.php
+    // AI [A11, A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Where should the image uploads happen in the save?
+    // Guided: Claude suggested saving files before the transaction and deleting a new main image if a step file fails; I wrote it.
     if (empty($errors)) {
       // 3. Images: save new uploads now, before the DB transaction (a rollback can't undo a file)
       $main_image = null;
@@ -54,7 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         $errors[] = $e->getMessage();
       }
       
-      // AI [A10]: guided — Claude suggested INSERT, then mysqli_insert_id() for the new id, all in one transaction; I wrote it.
+      // AI [A10] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): How does the create page get the new recipe's id for its ingredients and steps?
+      // Guided: Claude suggested INSERT, then mysqli_insert_id(), all in one transaction; I wrote it and the rollback cleanup.
       // 4. Insert the recipe, then its ingredients and steps using the new id, all in one transaction
       if (empty($errors)) {
         mysqli_begin_transaction($conn);

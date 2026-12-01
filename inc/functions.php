@@ -20,8 +20,9 @@ declare(strict_types=1);
 // Only runs on servers older than PHP 8.2.
 // ======================================================================
 
-// Not AI: this fallback came from a classmate's Canvas post. AI [A8]: Claude suggested keeping this one
-// shared copy here instead of a pasted copy on every page — Claude Opus 5.5, 2026-11-27.
+// Not AI: this fallback came from a classmate's Canvas post.
+// AI [A8] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): Look over all my code and find cleanup work.
+// Claude only suggested keeping this one shared copy here instead of a pasted copy on every page; I moved it.
 // Fallback for servers running PHP older than 8.2 (such as the school's digm
 // server), where mysqli_execute_query() doesn't exist yet. It does the same
 // job with older mysqli functions: prepare the SQL, bind each value to its ?,
@@ -65,8 +66,8 @@ if (!function_exists('mysqli_execute_query')) {
 // Escape values for HTML, and read GET/POST values safely.
 // ======================================================================
 
-// AI [A3]: asked to build on my search and list pages with related tables — Claude Opus 5.5, 2026-10-20.
-// e() and get_value() written by Claude (get_value's array check came from Claude's alpha review). I typed and tested them.
+// AI [A3] — Claude Opus 5.5, 2026-10-20. Prompt (paraphrased): Build on my search and list pages with a related table for the alpha.
+// Written by Claude (get_value's array check came from Claude's alpha review). I typed and tested e() and get_value().
 // Escape a value before writing it into HTML
 function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -78,15 +79,16 @@ function get_value(string $key): string {
   return is_string($value) ? trim($value) : '';
 }
 
-// AI [A6]: guided — Claude Opus 5.5, 2026-11-11. I wrote this as the POST version of get_value() while building the beta forms.
+// AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): Stand by and help me build create and edit for the beta.
+// Guided: I wrote post_value() as the POST version of get_value(); Claude reviewed it.
 // Read one value from POST, trimmed ('' if missing or not text)
 function post_value(string $key): string {
   $value = $_POST[$key] ?? '';
   return is_string($value) ? trim($value) : '';
 }
 
-// AI [A11]: asked to find refactor opportunities in functions.php — Claude Opus 5.5, 2026-11-28.
-// Guided: Claude suggested this helper and its signature; I wrote it and replaced the repeated catch code with it.
+// AI [A11] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Find refactor opportunities in functions.php.
+// Guided: Claude suggested server_error() and its signature; I wrote it and replaced the repeated catch code with it.
 // Log the real error (for me, in the PHP error log), send a 500 status, and stop with a generic message.
 // Visitors never see database details. Used in every catch that can't recover.
 function server_error(Throwable $e): void {
@@ -102,8 +104,8 @@ function server_error(Throwable $e): void {
 // SELECT queries for the list, search and detail pages.
 // ======================================================================
 
-// AI [A3]: all_recipes() and search_recipes() written by Claude (the JOIN, DISTINCT and LIKE parameters) — Claude Opus 5.5, 2026-10-20.
-// I typed and tested them.
+// AI [A3] — Claude Opus 5.5, 2026-10-20. Prompt (paraphrased): Build on my search and list pages with a related table for the alpha.
+// Written by Claude: all_recipes(). I typed and tested it.
 // Every recipe with its category name. No user input, so mysqli_query is fine.
 function all_recipes(mysqli $conn): array {
   $sql = 'SELECT recipes.id, recipes.title, recipes.subtitle, recipes.servings, recipes.main_image, categories.name AS category
@@ -114,25 +116,30 @@ function all_recipes(mysqli $conn): array {
   return mysqli_fetch_all($result, MYSQLI_ASSOC);
 }
 
+// AI [A3] — Claude Opus 5.5, 2026-10-20. Prompt (paraphrased): Build on my search and list pages with a related table for the alpha.
+// Written by Claude: search_recipes() (the JOIN, DISTINCT and LIKE parameters). I typed and tested it.
 // Recipes whose title, subtitle, category or any ingredient contains $q.
 // $q comes from the user, so it only reaches SQL as a bound parameter.
-function search_recipes(mysqli $conn, string $q): array {
+// AI [A19] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Walk me through filtering the search by category, one step at a time.
+// Guided: I added the $category parameter and the AND (? = 0 OR recipes.category_id = ?) filter; 0 means all categories.
+function search_recipes(mysqli $conn, string $q, int $category): array {
   $sql = 'SELECT DISTINCT recipes.id, recipes.title, recipes.subtitle, recipes.servings, recipes.main_image, categories.name AS category
           FROM recipes
           INNER JOIN categories ON recipes.category_id = categories.id
           LEFT JOIN ingredients ON ingredients.recipe_id = recipes.id
-          WHERE recipes.title LIKE ?
+          WHERE (recipes.title LIKE ?
              OR recipes.subtitle LIKE ?
              OR categories.name LIKE ?
-             OR ingredients.name LIKE ?
+             OR ingredients.name LIKE ?)
+             AND (? = 0 OR recipes.category_id = ?)
           ORDER BY recipes.title';
   $like = '%' . $q . '%';
-  $result = mysqli_execute_query($conn, $sql, [$like, $like, $like, $like]);
+  $result = mysqli_execute_query($conn, $sql, [$like, $like, $like, $like, $category, $category]);
   return mysqli_fetch_all($result, MYSQLI_ASSOC);
 }
 
-// AI [A4]: asked for a steps table and a single-recipe page — Claude Opus 5.5, 2026-10-28. find_recipe(),
-// recipe_ingredients(), recipe_steps() and format_ingredient() written by Claude; I typed and tested them.
+// AI [A4] — Claude Opus 5.5, 2026-10-28. Prompt (paraphrased): Add a steps table, the recipe images and a page for a single recipe.
+// Written by Claude: find_recipe(). I typed and tested it.
 // One recipe with its category name and image paths, or null if no recipe has this id.
 // $id comes from the URL, so it only reaches SQL as a bound parameter.
 function find_recipe(mysqli $conn, int $id): ?array {
@@ -145,6 +152,8 @@ function find_recipe(mysqli $conn, int $id): ?array {
   return mysqli_fetch_assoc($result);
 }
 
+// AI [A4] — Claude Opus 5.5, 2026-10-28. Prompt (paraphrased): Add a steps table, the recipe images and a page for a single recipe.
+// Written by Claude: recipe_ingredients(). I typed and tested it.
 // One recipe's ingredient lines, in recipe order
 function recipe_ingredients(mysqli $conn, int $recipe_id): array {
   $sql = 'SELECT quantity, unit, name
@@ -155,6 +164,8 @@ function recipe_ingredients(mysqli $conn, int $recipe_id): array {
   return mysqli_fetch_all($result, MYSQLI_ASSOC);
 }
 
+// AI [A4] — Claude Opus 5.5, 2026-10-28. Prompt (paraphrased): Add a steps table, the recipe images and a page for a single recipe.
+// Written by Claude: recipe_steps(). I typed and tested it.
 // One recipe's steps, in order. title and image can be NULL.
 function recipe_steps(mysqli $conn, int $recipe_id): array {
   $sql = 'SELECT step_number, title, instructions, image
@@ -165,6 +176,8 @@ function recipe_steps(mysqli $conn, int $recipe_id): array {
   return mysqli_fetch_all($result, MYSQLI_ASSOC);
 }
 
+// AI [A4] — Claude Opus 5.5, 2026-10-28. Prompt (paraphrased): Add a steps table, the recipe images and a page for a single recipe.
+// Written by Claude: format_ingredient(). I typed and tested it.
 // One ingredient row as a line of text, e.g. "2 cloves Garlic" or "1 Lime" (no unit)
 function format_ingredient(array $ingredient): string {
   $line = $ingredient['quantity'];
@@ -174,7 +187,8 @@ function format_ingredient(array $ingredient): string {
   return $line . ' ' . $ingredient['name'];
 }
 
-// AI [A11]: guided — Claude Opus 5.5, 2026-11-28. Claude suggested this helper; I wrote it.
+// AI [A11] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Find refactor opportunities in functions.php.
+// Guided: Claude suggested all_categories() for the two category dropdowns; I wrote it.
 // Every category (id, name) for the category dropdowns. No user input, so mysqli_query is fine.
 function all_categories(mysqli $conn): array {
   return mysqli_fetch_all(mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name'), MYSQLI_ASSOC);
@@ -187,8 +201,8 @@ function all_categories(mysqli $conn): array {
 // Each validate_* function returns a list of error messages (empty = valid).
 // ======================================================================
 
-// AI [A6]: asked for help building create and edit for the beta — Claude Opus 5.5, 2026-11-11.
-// Guided: I wrote read_recipe_form() and validate_recipe(); Claude reviewed them. Claude wrote the category check marked below.
+// AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): Stand by and help me build create and edit for the beta.
+// Guided: I wrote read_recipe_form(); Claude reviewed it.
 // Read and clean the recipe form fields from POST (blank subtitle becomes null, bad numbers become false)
 function read_recipe_form(): array {
   $title = post_value('title');
@@ -205,6 +219,8 @@ function read_recipe_form(): array {
   ];
 }
 
+// AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): Stand by and help me build create and edit for the beta.
+// Guided: I wrote validate_recipe(); Claude reviewed it and wrote the category check marked inside.
 // Check the cleaned recipe fields; returns a list of error messages (empty = valid).
 function validate_recipe(mysqli $conn, string $title, ?string $subtitle, int|false $category, int|false $servings): array {
   $errors = [];
@@ -224,7 +240,8 @@ function validate_recipe(mysqli $conn, string $title, ?string $subtitle, int|fal
     $errors[] = 'Category is required.';
   }
   else {
-    // AI [A6]: written by Claude — make sure the chosen category really exists in the database
+    // AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): How do I make sure the submitted category is real?
+    // Written by Claude: check that the chosen category exists in the database.
     $check = mysqli_execute_query($conn, 'SELECT id FROM categories WHERE id = ?', [$category]);
     if (mysqli_num_rows($check) === 0) {
       $errors[] = 'Category does not exist, choose a valid category';
@@ -238,8 +255,8 @@ function validate_recipe(mysqli $conn, string $title, ?string $subtitle, int|fal
   return $errors;
 }
 
-// AI [A9]: asked for a step-by-step plan for editing ingredients, with general examples only — Claude Opus 5.5, 2026-11-27.
-// Guided: I wrote read_ingredient_rows() and validate_ingredients() from Claude's steps and fixed the bugs it flagged.
+// AI [A9] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): Give me a step-by-step plan for editing ingredients, with general examples only.
+// Guided: I wrote read_ingredient_rows() from Claude's steps and fixed the bugs it flagged.
 // Read the ingredient rows from POST, trimmed; blank rows skipped, blank unit becomes null.
 function read_ingredient_rows(): array {
   // The form sends ingredients[i][quantity|unit|name], which PHP turns into one nested array per row
@@ -274,7 +291,8 @@ function read_ingredient_rows(): array {
   return $rows;
 }
 
-// AI [A9]: guided (see above).
+// AI [A9] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): Give me a step-by-step plan for editing ingredients, with general examples only.
+// Guided: I wrote validate_ingredients() from Claude's steps and fixed the bugs it flagged (a return inside the loop, the unit limit).
 // Check cleaned ingredient rows; returns a list of error messages (empty = valid). Limits match the DB columns.
 function validate_ingredients(array $rows): array {
   $errors = [];
@@ -301,8 +319,8 @@ function validate_ingredients(array $rows): array {
   return $errors;
 }
 
-// AI [A12]: asked for step editing with a title, instructions and an image per step — Claude Opus 5.5, 2026-11-28.
-// Guided: I wrote read_step_rows() and validate_steps(); Claude suggested only trusting images that are in the DB.
+// AI [A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Help me add step editing with a title, instructions and an image per step.
+// Guided: I wrote read_step_rows(); Claude suggested only trusting images that are in the DB.
 // Read the step rows from POST, trimmed; rows with no title and no instructions are skipped (that deletes the step).
 // A row's current image is kept only if it is in $allowed_images (this recipe's real step images from the DB), so a hidden field edited in the browser can't point a step at any other file. 'key' is the row's original form number, used to find its uploaded file in $_FILES['step_image'].
 function read_step_rows(array $allowed_images): array {
@@ -339,7 +357,8 @@ function read_step_rows(array $allowed_images): array {
   return $rows;
 }
 
-// AI [A12]: guided (see above).
+// AI [A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Help me add step editing with a title, instructions and an image per step.
+// Guided: I wrote validate_steps() from Claude's steps; Claude reviewed it.
 // Check cleaned step rows; returns a list of error messages (empty = valid). Title and instructions are required.
 function validate_steps(array $rows): array {
   $errors = [];
@@ -368,7 +387,8 @@ function validate_steps(array $rows): array {
 // Writes to the DB. Pages call these inside a transaction.
 // ======================================================================
 
-// AI [A9]: guided — Claude Opus 5.5, 2026-11-27. Claude explained delete-then-insert inside a transaction; I wrote it.
+// AI [A9] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): How should edited ingredients be saved?
+// Guided: Claude explained delete-then-insert inside a transaction; I wrote save_ingredients().
 // Replace a recipe's ingredients with $rows (delete all, then insert in order; sort_order = position + 1).
 // Called inside the page's transaction, so a failure here undoes the whole save.
 function save_ingredients(mysqli $conn, int $recipe_id, array $rows): void {
@@ -381,7 +401,8 @@ function save_ingredients(mysqli $conn, int $recipe_id, array $rows): void {
   }
 }
 
-// AI [A12]: guided — Claude Opus 5.5, 2026-11-28. Same pattern as save_ingredients(); I wrote it.
+// AI [A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Help me add step editing with a title, instructions and an image per step.
+// Guided: I wrote save_steps() with the same pattern as save_ingredients().
 // Replace a recipe's steps with $rows (delete all, then insert in order; step_number = position + 1).
 // Called inside the page's transaction, like save_ingredients().
 function save_steps(mysqli $conn, int $recipe_id, array $rows): void {
@@ -394,7 +415,7 @@ function save_steps(mysqli $conn, int $recipe_id, array $rows): void {
   }
 }
 
-// AI [A13]: asked to make delete one transaction that also removes uploaded files — Claude Opus 5.5, 2026-11-28.
+// AI [A13] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Make delete one transaction that also removes the uploaded files.
 // Guided: I wrote delete_recipe() from Claude's steps.
 // Delete a recipe with its ingredients and steps in one transaction, then remove its uploaded image files.
 // Throws mysqli_sql_exception (after rolling back) so the page decides how to report it.
@@ -431,8 +452,8 @@ function delete_recipe(mysqli $conn, int $id, string $folder): void {
 // Upload validation and storage. Files only ever go in uploads/.
 // ======================================================================
 
-// AI [A7]: asked to be walked through the week 8 upload gates one step at a time — Claude Opus 5.5, 2026-11-18.
-// Guided: I wrote make_safe_name(), save_upload() and delete_uploaded_file() following the lecture; Claude reviewed each step.
+// AI [A7] — Claude Opus 5.5, 2026-11-18. Prompt (paraphrased): Walk me through the week 8 upload gates one step at a time.
+// Guided: I wrote make_safe_name() following the lecture; Claude reviewed it.
 // Turn a client filename into a safe, unique name in the given folder using the verified extension.
 function make_safe_name(string $original_name, string $ext, string $folder): string {
   $base = pathinfo($original_name, PATHINFO_FILENAME);
@@ -454,7 +475,8 @@ function make_safe_name(string $original_name, string $ext, string $folder): str
   return $safe_name;
 }
 
-// AI [A7]: guided (see above).
+// AI [A7] — Claude Opus 5.5, 2026-11-18. Prompt (paraphrased): Walk me through the week 8 upload gates one step at a time.
+// Guided: I wrote save_upload() following the lecture; Claude reviewed it.
 // Save an uploaded image to the given folder, returning the saved filename. Throws RuntimeException on error.
 function save_upload(string $tmp_name, string $original_name, int $size, int $error, string $folder): string {
   // If PHP did not receive the full upload, throw an error. This is a security measure to prevent partial uploads from being saved.
@@ -491,7 +513,8 @@ function save_upload(string $tmp_name, string $original_name, int $size, int $er
   return $safe_name;
 }
 
-// AI [A7]: guided (see above).
+// AI [A7] — Claude Opus 5.5, 2026-11-18. Prompt (paraphrased): How do I delete the old file when an image is replaced or removed?
+// Guided: I wrote delete_uploaded_file(); Claude suggested only deleting uploads/ paths, by basename().
 // Delete an uploaded file if it exists and is in the uploads folder. Does nothing if the path is null or not in the uploads folder.
 function delete_uploaded_file(?string $path, string $folder): void {
   if ($path === null || !str_starts_with($path, 'uploads/')) {
@@ -503,7 +526,8 @@ function delete_uploaded_file(?string $path, string $folder): void {
   }
 }
 
-// AI [A11]: guided — Claude Opus 5.5, 2026-11-28. Claude suggested this function, its signature and its three cases; I wrote it.
+// AI [A11] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Find refactor opportunities in functions.php.
+// Guided: Claude suggested process_image_upload(), its signature and its three cases; I wrote it.
 // Decide an image path after a form save: a new upload wins, then the Remove checkbox, otherwise keep $current.
 // Returns "uploads/<name>", null (removed or none), or $current. Throws RuntimeException if the upload is invalid.
 function process_image_upload(?array $file, ?string $current, bool $remove, string $folder): ?string {
@@ -520,7 +544,8 @@ function process_image_upload(?array $file, ?string $current, bool $remove, stri
   return $current;
 }
 
-// AI [A12]: guided — Claude Opus 5.5, 2026-11-28. Claude explained how PHP groups $_FILES for bracketed inputs; I wrote it.
+// AI [A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): How do I read each step's file from the step_image[i] inputs?
+// Guided: Claude explained how PHP groups $_FILES for bracketed inputs; I wrote uploaded_file_at().
 // Collect one row's upload from a bracketed file input (like step_image[3]) into the normal one-file shape.
 // PHP groups these by property, so row 3's file is spread over $_FILES['step_image']['name'][3], ['tmp_name'][3],
 // ['size'][3] and ['error'][3]. Returns null if that row sent no file input.
@@ -537,8 +562,8 @@ function uploaded_file_at(string $field, int|string $key): ?array {
   ];
 }
 
-// AI [A12]: written by Claude — Claude Opus 5.5, 2026-11-28. My first version had no undo list or "Step N:" message,
-// so Claude gave the corrected function, which I typed in and tested.
+// AI [A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Review my process_step_images() and fix what is wrong.
+// Written by Claude: my first version had no undo list or "Step N:" message, so Claude gave the corrected function, which I typed in and tested.
 // Run process_image_upload() for each step row and store each step's final image path back in the row.
 // Throws RuntimeException ("Step N: ...") if a file is invalid, after deleting any new files this call already saved.
 function process_step_images(array $rows, string $folder): array {

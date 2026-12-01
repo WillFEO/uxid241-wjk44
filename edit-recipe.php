@@ -4,8 +4,8 @@ require __DIR__ . '/inc/require-login.php';
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
-// AI [A9, A11, A12]: asked for step-by-step help saving a recipe with its ingredients, steps and images — Claude Opus 5.5,
-// 2026-11-27 to 2026-11-28. Guided: I wrote this page from Claude's steps; Claude reviewed it and wrote the numbered comments [A14].
+// AI [A9, A12] — Claude Opus 5.5, 2026-11-27 to 2026-11-28. Prompt (paraphrased): Help me step by step to save a recipe with its ingredients, steps and images.
+// Guided: I wrote this page from Claude's steps; Claude reviewed it and wrote the numbered comments [A14].
 // Edit one recipe: edit-recipe.php?id=5. The form itself lives in templates/recipe-form.php.
 // 
 // 1. Load the recipe being edited
@@ -52,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     $step_rows = read_step_rows($old_step_images);
     $errors = array_merge($errors, validate_steps($step_rows));
 
-    // AI [A11, A12]: guided — save files before the transaction, and delete a new main image if a step file fails
+    // AI [A11, A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Where should the image uploads happen in the save?
+    // Guided: Claude suggested saving files before the transaction and deleting a new main image if a step file fails; I wrote it.
     if (empty($errors)) {
       // 4. Images: save new uploads now, before the DB transaction (a rollback can't undo a file)
       $old_image = $recipe['main_image'];
@@ -69,8 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         $errors[] = $e->getMessage();
       }
       
-      // AI [A9, A12]: guided — Claude suggested the transaction with rollback and the array_diff cleanup
-      // (after commit delete old minus new; on rollback delete new minus old). I wrote it and fixed the bugs Claude flagged.
+      // AI [A9, A12] — Claude Opus 5.5, 2026-11-27 to 2026-11-28. Prompt (paraphrased): How do I save everything at once and clean up the old image files?
+      // Guided: Claude suggested the transaction with rollback and the array_diff cleanup (after commit delete old minus new; on rollback delete new minus old). I wrote it and fixed the bugs Claude flagged.
       // 5. Save the recipe, ingredients and steps in one transaction: all of it saves, or none of it does
       if (empty($errors)) {
         mysqli_begin_transaction($conn);

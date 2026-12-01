@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// AI [A10]: asked whether create and edit should share one form — Claude Opus 5.5, 2026-11-27.
+// AI [A10] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): Should create and edit share one form?
 // Guided: I built this partial; Claude wrote this header comment and the AI-tagged markup below.
 // One recipe form used by both create-recipe.php and edit-recipe.php.
 // It has no logic of its own: the page that requires it must set these first.
@@ -28,7 +28,7 @@ declare(strict_types=1);
   </ul>
 <?php endif; ?>
 <form class="recipe-form" action="<?= e($form_action) ?>" method="post" enctype="multipart/form-data">
-  <?php // AI [A16]: .field wrappers and the category/servings row written by Claude — Claude Opus 5.5, 2026-11-29 ?>
+  <?php // AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Center the form and put labels closer to their fields. Written by Claude: the .field wrappers and the category/servings row. ?>
   <div class="field">
     <label for="title">Title:</label>
     <input type="text" id="title" name="title" value="<?= e($title) ?>" required>
@@ -40,7 +40,7 @@ declare(strict_types=1);
   <div class="field-pair">
     <div class="field">
       <label for="category">Category:</label>
-      <?php // AI [A6]: Claude suggested the dropdown that keeps the selected option — Claude Opus 5.5, 2026-11-11. I wrote it. ?>
+      <?php // AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): How do I keep the chosen category selected after an error? Guided: Claude suggested the selected check; I wrote it. ?>
       <select id="category" name="category" required>
         <option value="">Choose a category</option>
         <?php foreach ($categories as $cat): ?>
@@ -53,7 +53,7 @@ declare(strict_types=1);
       <input type="number" id="servings" name="servings" value="<?= (int)$servings ?>" min="1" max="12" required>
     </div>
   </div>
-  <?php // AI [A16]: main image section written by Claude — Claude Opus 5.5, 2026-11-29 ?>
+  <?php // AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make it clear there is a current image, then offer to replace or remove it. Written by Claude: the main image section. ?>
   <?php // Main photo: same layout as the step photos (current image first, then replace or remove) ?>
   <fieldset>
     <legend>Main Recipe Image</legend>
@@ -75,7 +75,7 @@ declare(strict_types=1);
   </fieldset>
   <fieldset>
     <legend>Ingredients</legend>
-    <?php // AI [A9]: guided — I wrote the ingredient rows and template from Claude's generic example, Claude Opus 5.5, 2026-11-27 ?>
+    <?php // AI [A9] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): Could the form have JavaScript Add + buttons for more ingredient rows? Guided: I wrote the ingredient rows and template from Claude's generic example. ?>
     <?php // Each row's inputs are named ingredients[i][...], so PHP receives one array per row ?>
     <div id="ingredient-rows">
       <?php foreach ($ingredient_rows as $i => $ingredient): ?>
@@ -98,7 +98,7 @@ declare(strict_types=1);
   </fieldset>
   <fieldset>
     <legend>Steps</legend>
-    <?php // AI [A12]: guided — I wrote the step rows from Claude's markup examples, Claude Opus 5.5, 2026-11-28 ?>
+    <?php // AI [A12] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Help me add step editing with a title, instructions and an image per step. Guided: I wrote the step rows from Claude's markup examples. ?>
     <?php // Same row pattern as ingredients: steps[i][title] and steps[i][instructions] ?>
     <div id="step-rows">
       <?php foreach ($step_rows as $i => $step): ?>
@@ -106,7 +106,7 @@ declare(strict_types=1);
           <h3>Step <?= (int)$i + 1 ?></h3>
           <input type="text" name="steps[<?= (int)$i ?>][title]" value="<?= e($step['title'] ?? '') ?>" aria-label="Step Title" placeholder="Step Title">
           <textarea name="steps[<?= (int)$i ?>][instructions]" rows="4" aria-label="Step Instructions" placeholder="Step Instructions"><?= e($step['instructions']) ?></textarea>
-          <?php // AI [A16]: .image-field layout (current image, then replace or remove) written by Claude — Claude Opus 5.5, 2026-11-29 ?>
+          <?php // AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make it clear there is a current image, then offer to replace or remove it. Written by Claude: the .image-field layout. ?>
           <?php // Existing photo: a preview, its path in a hidden field (only trusted if it matches the DB on save), and a Remove box ?>
           <div class="image-field">
             <?php if ($step['image']): ?>

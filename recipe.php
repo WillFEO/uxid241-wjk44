@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// AI [A4]: asked for a page for a single recipe — Claude Opus 5.5, 2026-10-28. Written by Claude; I typed and tested it.
-// Later changes by Claude: the Edit link [A15] and the two-column layout [A16].
+// AI [A4] — Claude Opus 5.5, 2026-10-28. Prompt (paraphrased): Add a page for a single recipe.
+// Written by Claude; I typed and tested it. Later changes by Claude: the Edit link [A15] and the two-column layout [A16].
 // One full recipe. Which one comes from the URL: recipe.php?id=5
 
 require_once __DIR__ . '/inc/session.php';
@@ -48,7 +48,7 @@ if ($recipe === null) {
     <h1>Recipe not found</h1>
     <p>There is no recipe with that id.</p>
   <?php else: ?>
-    <?php // AI [A16]: two-column header and ingredients layout written by Claude — Claude Opus 5.5, 2026-11-29 ?>
+    <?php // AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Put the image left and the title, subtitle, servings and category right; same idea for ingredients. Written by Claude. ?>
     <?php // Top "info island": the dish photo on the left, the base information on the right (stacks on phones) ?>
     <section class="recipe-hero">
       <?php if ($recipe['main_image'] !== null): ?>

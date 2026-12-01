@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// AI [A15]: asked for the session cookie hardening on the final checklist — Claude Opus 5.5, 2026-11-28.
+// AI [A15] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Harden the session cookie (an item on my final checklist).
 // Written by Claude; I reviewed and tested it.
 // Starts the session on every page with a hardened cookie, and says whether an admin is logged in.
 // Load it with require_once (not require), so it can never run twice on one page.

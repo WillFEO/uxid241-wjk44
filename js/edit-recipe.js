@@ -1,4 +1,4 @@
-// AI [A9]: asked whether the form could have JavaScript "Add +" buttons — Claude Opus 5.5, 2026-11-27.
+// AI [A9] — Claude Opus 5.5, 2026-11-27. Prompt (paraphrased): Could the form have JavaScript Add + buttons for more rows?
 // Guided: Claude explained the <template> + __INDEX__ pattern with a generic example; I wrote setupAddButton().
 // Lets the recipe form grow: each "Add" button adds a blank row (an ingredient or a step).
 // setupAddButton() wires one button to one list. Each list has a hidden <template> holding one
@@ -23,7 +23,8 @@ function setupAddButton(containerSelector, templateSelector, buttonSelector) {
 setupAddButton("#ingredient-rows", "#ingredient-template", "#add-ingredient");
 setupAddButton("#step-rows", "#step-template", "#add-step");
 
-// AI [A16]: asked for step text boxes tall enough to show all their text — Claude Opus 5.5, 2026-11-29. Written by Claude.
+// AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make the step text boxes tall enough to show all their text.
+// Written by Claude.
 // Grows each step's instructions box to fit all of its text when the page loads, so long steps
 // aren't cut off behind a scrollbar. scrollHeight is the full height of the text; the 4 extra
 // pixels cover the 2px top and bottom borders. Boxes never shrink below their rows="4" height.

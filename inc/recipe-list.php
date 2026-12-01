@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// AI [A3, A4, A16]: written by Claude — Claude Opus 5.5. Grid from the alpha (2026-10-20), recipe links from week 5,
-// whole-card links and the card footer from the styling review (2026-11-29). I reviewed and tested it.
+// AI [A3, A4, A16] — Claude Opus 5.5, 2026-10-20 to 2026-11-29. Prompt (paraphrased): Share the recipe list between pages; later, make each whole card clickable with servings and category at the bottom.
+// Written by Claude; I reviewed and tested it.
 // Shared recipe grid. The page that requires this sets $recipes first.
 // The whole card is one link, so a click anywhere on it opens the recipe.
 // The footer (servings on the left, category tag on the right) is pushed to the bottom of the card by the CSS,

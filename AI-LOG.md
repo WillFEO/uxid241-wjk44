@@ -6,8 +6,8 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 **How to read it:**
 
-- Each entry has a number like **A7**. Code comments that start with `AI [A7]:` point back to that entry.
-- My prompts were very long (often a full assignment brief plus lecture notes and my own notes for context), so each entry gives the request **paraphrased** instead of pasted in full.
+- Each entry has a number like **A7**. Every AI-assisted block in the code has a comment like `// AI [A7] — Claude Opus 5.5, 2026-11-18. Prompt (paraphrased): ...` that points back to that entry.
+- My prompts were very long (often a full assignment brief plus lecture notes and my own notes for context), so each entry gives the request **paraphrased** instead of pasted in full. Paraphrases are not in quote marks, because they are not my exact words.
 - Each code comment uses one of two labels:
   - **Written by Claude:** Claude wrote the code. I read it, tested it, and can explain it.
   - **Guided:** I wrote the code myself, following steps, explanations or generic examples from Claude. Claude then reviewed it and pointed out bugs, which I fixed.
@@ -17,7 +17,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A1. Recipe data workbook (2026-10-01 to 2026-10-06)
 
-**Asked (paraphrased):** "Turn the professor's recipe PDFs into a spreadsheet." Then: "Audit the sheet against the PDFs, fill the gaps, and match the step photos to the right steps."
+**Prompt (paraphrased):** Turn the professor's recipe PDFs into a spreadsheet. Then: Audit the sheet against the PDFs, fill the gaps, and match the step photos to the right steps.
 
 **Claude produced:**
 
@@ -36,7 +36,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A2. Week 3: first database and list page (2026-10-15)
 
-**Asked (paraphrased):** "Read the lecture and my class notes, then give me a step-by-step guide with example code and an explanation of each part, for a `recipes` table seeded with my first 5 recipes and a page that lists them."
+**Prompt (paraphrased):** Read the lecture and my class notes, then give me a step-by-step guide with example code and an explanation of each part, for a `recipes` table seeded with my first 5 recipes and a page that lists them.
 
 **Claude wrote:** the guide and its example code for:
 
@@ -49,7 +49,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A3. Week 4 alpha: related tables and search (2026-10-20)
 
-**Asked (paraphrased):** "Read the week 3 context, the lecture and my repo. I want at least one more related table, building on my search and recipes pages."
+**Prompt (paraphrased):** Read the week 3 context, the lecture and my repo. I want at least one more related table, building on my search and recipes pages.
 
 **Claude wrote:**
 
@@ -63,7 +63,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A4. Week 5: steps, images, recipe page and first styling (2026-10-28 to 2026-10-29)
 
-**Asked (paraphrased):** "Add enhancements: a steps table, the recipe images, a page for a single recipe, and start on styling."
+**Prompt (paraphrased):** Add enhancements: a steps table, the recipe images, a page for a single recipe, and start on styling.
 
 **Claude wrote:**
 
@@ -76,7 +76,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A5. Week 6: login and sessions (2026-11-05)
 
-**Asked (paraphrased):** "Read the lecture and my notes, then stand by as my assistant. I want to do as much of this as I can on my own and will ask for help piece by piece."
+**Prompt (paraphrased):** Read the lecture and my notes, then stand by as my assistant. I want to do as much of this as I can on my own and will ask for help piece by piece.
 
 **Guided:** I wrote the users table, the login and register forms, `admin.php`, `log-out.php` and `inc/require-login.php` myself. Claude explained `password_hash`, `password_verify` and `session_regenerate_id`, checked my code against the lecture, and pointed out bugs.
 
@@ -84,7 +84,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A6. Week 7 beta: create, edit and delete (2026-11-11)
 
-**Asked (paraphrased):** "Same as week 6: I build most of it myself, and you stand by for help."
+**Prompt (paraphrased):** Same as week 6: I build most of it myself, and you stand by for help.
 
 **Guided:** I wrote the create form, the edit page, the delete, `read_recipe_form()`, `validate_recipe()` and `post_value()`. Claude broke the work into steps, explained validation, Post/Redirect/Get and deleting child rows first, and reviewed my code.
 
@@ -98,7 +98,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A7. Week 8: image upload (2026-11-18)
 
-**Asked (paraphrased):** "Walk me through the upload one step at a time, using the lecture's upload gates. Give general examples, not code for my files."
+**Prompt (paraphrased):** Walk me through the upload one step at a time, using the lecture's upload gates. Give general examples, not code for my files.
 
 **Guided:** I wrote `save_upload()`, `make_safe_name()`, `delete_uploaded_file()` and the upload and remove block on the edit page. They follow the professor's week 8 lecture: error code, 2MB limit, finfo MIME allowlist, extension from the MIME type, safe name, and `move_uploaded_file`. Claude reviewed each step.
 
@@ -106,7 +106,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A8. Hosting on the Drexel server (2026-11-19, 2026-11-27)
 
-**Asked (paraphrased):** "Look through my local repo and find out why the site won't connect to the database on the Drexel server."
+**Prompt (paraphrased):** Look through my local repo and find out why the site won't connect to the database on the Drexel server.
 
 **Claude did:** traced the problem to the server's `config.php` (an empty file uploaded through FileZilla). No code was written.
 
@@ -118,7 +118,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 
 ## A9. Final: plan, ingredient editing and the Add buttons (2026-11-27)
 
-**Asked (paraphrased):** "Look over all my code, make a step-by-step plan for the final, and give me one step at a time. I want to avoid you generating my code, but general examples are fine." Also: "Could the form have JavaScript 'Add +' buttons for more rows?"
+**Prompt (paraphrased):** Look over all my code, make a step-by-step plan for the final, and give me one step at a time. I want to avoid you generating my code, but general examples are fine. Also: Could the form have JavaScript 'Add +' buttons for more rows?
 
 **Guided:**
 
@@ -131,7 +131,7 @@ Claude gave the plan, generic examples (including the `<template>` and `__INDEX_
 
 ## A10. Final: shared form and create page (2026-11-27)
 
-**Asked (paraphrased):** "Should the create page share the form with the edit page? If so, how should it be organized?"
+**Prompt (paraphrased):** Should the create page share the form with the edit page? If so, how should it be organized?
 
 **Guided:** I built `templates/recipe-form.php` (used by both pages) and `create-recipe.php` (INSERT, `mysqli_insert_id()`, one transaction). I moved creating recipes out of `admin.php`.
 
@@ -139,7 +139,7 @@ Claude gave the plan, generic examples (including the `<template>` and `__INDEX_
 
 ## A11. Final: refactors (2026-11-27 to 2026-11-28)
 
-**Asked (paraphrased):** "Add section comments to `functions.php` and find refactor opportunities."
+**Prompt (paraphrased):** Add section comments to `functions.php` and find refactor opportunities.
 
 **Claude wrote:** the section layout of `inc/functions.php`. This changed comments and order only, no code.
 
@@ -147,7 +147,7 @@ Claude gave the plan, generic examples (including the `<template>` and `__INDEX_
 
 ## A12. Final: step editing and step images (2026-11-27 to 2026-11-28)
 
-**Asked (paraphrased):** "Next, steps: each step needs a title, instructions and its own image that can be added, replaced or removed."
+**Prompt (paraphrased):** Next, steps: each step needs a title, instructions and its own image that can be added, replaced or removed.
 
 **Guided:** I wrote:
 
@@ -159,19 +159,19 @@ Claude gave the plan, generic examples (including the `<template>` and `__INDEX_
 
 ## A13. Final: delete with transaction and file cleanup (2026-11-28)
 
-**Asked (paraphrased):** "Make delete safe: everything in one transaction, and remove the recipe's uploaded files."
+**Prompt (paraphrased):** Make delete safe: everything in one transaction, and remove the recipe's uploaded files.
 
 **Guided:** I wrote `delete_recipe()` and the try/catch in `admin.php` from Claude's steps.
 
 ## A14. Final: explanatory comments (2026-11-28)
 
-**Asked (paraphrased):** "Add more inline comments and AI comments across the code. Share your plan before you do it."
+**Prompt (paraphrased):** Add more inline comments and AI comments across the code. Share your plan before you do it.
 
 **Claude wrote:** most of the descriptive comments in the PHP files. These include the numbered page-flow steps in the edit and create pages and the comment above each function. The edit only added comments: Claude checked that every code line stayed the same.
 
 ## A15. Final: navigation, sessions and removing registration (2026-11-28)
 
-**Asked (paraphrased):** "Do the navigation and styling (the professor cares less about CSS, so you can write it, with good comments and AI-use comments). Add edit links, and remove the registration form, because the live site lets anyone register."
+**Prompt (paraphrased):** Do the navigation and styling (the professor cares less about CSS, so you can write it, with good comments and AI-use comments). Add edit links, and remove the registration form, because the live site lets anyone register.
 
 **Claude wrote:**
 
@@ -186,7 +186,7 @@ Claude gave the plan, generic examples (including the `<template>` and `__INDEX_
 
 ## A16. Final: styling review (2026-11-29)
 
-**Asked (paraphrased):** a long list of design changes:
+**Prompt (paraphrased):** a long list of design changes:
 
 - a stronger header;
 - centered page titles with subtitles;
@@ -210,6 +210,40 @@ All of it had to work on phones. A follow-up round asked for transitions, a cust
 
 ## A17. Final: AI attribution (2026-11-29)
 
-**Asked (paraphrased):** "Go through all my AI-use comments so they follow the course AI policy as closely as possible. Paraphrase my prompts instead of quoting them."
+**Prompt (paraphrased):** Go through all my AI-use comments so they follow the course AI policy as closely as possible. Paraphrase my prompts instead of quoting them.
 
 **Claude wrote:** this log, the `AI [A#]` tags in the code (comments only), and the README "AI use" section.
+
+## A18. Final: fixes from the professor's feedback (2026-12-01)
+
+**Prompt (paraphrased):** The professor says the README is out of date (it still describes open registration) and some inline comments only say 'see above'. Read over the README, flag what's stale and fix it, and give every AI-assisted block its own comment with the tool, date and what I asked.
+
+**Claude wrote:**
+
+- The rewritten inline AI comments. Every block now has its own two-line tag: tool, date and the paraphrased ask, then who wrote it. This changed comments only, and Claude checked that every code line stayed the same.
+- The README updates: the project description, run-locally step 3, the search and image upload sections, the page list, and a new code layout section.
+
+- Later the same day, at my request: the paraphrased prompts lost their quote marks and are now labeled `Prompt (paraphrased):`, in the code comments, this log and the README. Comments only; the code stayed the same.
+
+**My part:** I reviewed the changes.
+
+## A19. Final: search filter by category (2026-12-01)
+
+**Prompt (paraphrased):** Plan a category filter for the search that works before and after a search, then walk me through it one step at a time with general examples. Also: if the JavaScript is easy, I'd like the results to refresh as soon as the category changes, and style the dropdown, on phones too.
+
+**Guided:** I wrote:
+
+- reading and checking `category` in `search.php` (`filter_var` with `min_range`, and the check that the id is a real category);
+- the `$category` parameter and the `AND (? = 0 OR recipes.category_id = ?)` filter in `search_recipes()`;
+- the category dropdown that keeps its selection, on the Search page and the home page;
+- `js/search.js` (rerun the search on change, but not when the box is empty and All Categories is picked), from a general example;
+- the results line, using an id => name lookup built with `array_column()`.
+
+Claude explained `#` vs `.` selectors and `array_column()` with a key column, and reviewed each step. It caught that `$categories[$category]` used list positions instead of ids. I chose to skip the category links on the All Recipes page (the dropdown covers it) and to leave the auto-search off the home page.
+
+**Claude wrote:**
+
+- the first comment line in `js/search.js`;
+- the dropdown CSS (green arrow, and wrapping the search row onto two lines on phones);
+- the README "Search and category filter" section;
+- this entry and the `AI [A19]` tags.

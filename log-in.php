@@ -3,8 +3,8 @@
 require __DIR__ . '/inc/db.php';
 require __DIR__ . '/inc/functions.php';
 
-// AI [A15]: asked to remove registration and harden the session — Claude Opus 5.5, 2026-11-28. Written by Claude:
-// the session.php line, the redirect for logged-in users, and removing the register form.
+// AI [A15] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Remove the registration form and use the hardened session.
+// Written by Claude: the session.php line, the redirect for logged-in users, and removing the register form.
 // Registration was removed for the final: the only account is the seeded admin, so nobody else can reach the admin pages.
 require_once __DIR__ . '/inc/session.php';
 
@@ -16,7 +16,8 @@ if (is_logged_in()) {
 
 $error = '';
 
-// AI [A5]: guided — I wrote the login check from the week 6 lecture (Claude Opus 5.5 reviewed it, 2026-11-05)
+// AI [A5] — Claude Opus 5.5, 2026-11-05. Prompt (paraphrased): Stand by while I build login on my own and help me piece by piece.
+// Guided: I wrote the login check from the week 6 lecture; Claude reviewed it.
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   $email = trim($_POST['email'] ?? '');
   $plain = $_POST['password'] ?? '';
@@ -56,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   <?php if ($error): ?>
     <p class="error centered"><?= e($error) ?></p>
   <?php endif; ?>
-  <?php // AI [A16]: page intro and .field wrappers written by Claude — Claude Opus 5.5, 2026-11-29 ?>
+  <?php // AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Fix the label spacing on the log in form. Written by Claude: the .field wrappers. ?>
   <form class="login-form" action="log-in.php" method="post">
     <div class="field">
       <label for="login-email">Email:</label>

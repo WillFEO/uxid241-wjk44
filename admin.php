@@ -13,7 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
   $action = $_POST['action'] ?? '';
 
   if ($action === 'delete') {
-    // AI [A13]: guided — Claude Opus 5.5, 2026-11-28. The delete moved into delete_recipe(); I wrote this try/catch.
+    // AI [A13] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Make delete one transaction that also removes the uploaded files.
+    // Guided: the delete moved into delete_recipe(); I wrote this try/catch.
     // FILTER_VALIDATE_INT gives false for anything that isn't a whole number, so a bad id deletes nothing
     $id = filter_var(post_value('id'), FILTER_VALIDATE_INT);
     if($id) {
@@ -43,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     <h1>Admin Panel</h1>
     <h2 class="page-subtitle">Logged in as <?= e($user['email']) ?></h2>
   </div>
-  <?php // AI [A16]: asked for the admin actions to feel like one group — Claude Opus 5.5, 2026-11-29. Panel markup written by Claude. ?>
+  <?php // AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make the admin actions feel like one group. Written by Claude: the panel markup. ?>
   <?php // One panel holds every admin action: the header row has the recipe count and the Create button, the list below has Edit and Delete ?>
   <section class="admin-panel">
     <div class="admin-panel-header">
@@ -58,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
       <li>
         <a class="admin-title" href="recipe.php?id=<?= (int)$recipe['id'] ?>"><?= e($recipe['title']) ?></a>
         <a class="admin-edit" href="edit-recipe.php?id=<?= (int)$recipe['id'] ?>">Edit</a>
-        <?php // AI [A6]: Claude suggested a POST form with a hidden id for delete (not a GET link) — Claude Opus 5.5, 2026-11-11. I wrote it. ?>
+        <?php // AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): How should the delete button send the recipe id? Guided: Claude suggested a POST form with a hidden id (not a GET link); I wrote it. ?>
         <form method="post" action="admin.php" onsubmit="return confirm('Are you sure you want to delete this recipe?');">
           <input type="hidden" name="id" value="<?= (int)$recipe['id'] ?>">
           <button class="admin-delete" type="submit" name="action" value="delete">Delete</button>

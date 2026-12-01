@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// AI [A2, A3]: written by Claude in the week 3 guide and updated for the alpha — Claude Opus 5.5, 2026-10-15 and 2026-10-20.
-// I typed and tested it. The centered title markup is from [A16].
+// AI [A2, A3] — Claude Opus 5.5, 2026-10-15 and 2026-10-20. Prompt (paraphrased): Give me a step-by-step guide for a page that lists my recipes.
+// Written by Claude; I typed and tested it. The centered title markup is from [A16].
 
 require_once __DIR__ . '/inc/session.php';
 require __DIR__ . '/inc/db.php';

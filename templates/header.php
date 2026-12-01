@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// AI [A15, A16]: asked for site navigation with admin links when logged in — Claude Opus 5.5, 2026-11-28.
-// Written by Claude (current-page highlight added 2026-11-29). I reviewed and tested it.
+// AI [A15, A16] — Claude Opus 5.5, 2026-11-28 and 2026-11-29. Prompt (paraphrased): Add a site header nav that shows admin links when logged in.
+// Written by Claude (current-page highlight added 2026-11-29); I reviewed and tested it.
 // The site header and main navigation, required right after <body> on every page.
 // The page must have loaded inc/session.php first (directly, or through inc/require-login.php),
 // so is_logged_in() exists. Visitors see the public links plus Log In; a logged-in admin

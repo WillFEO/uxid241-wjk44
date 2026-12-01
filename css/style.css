@@ -2,7 +2,7 @@
    AI [A4, A5, A6, A15, A16]: written by Claude (Claude Opus 5.5), 2026-10-29 to 2026-11-29. I chose the look,
    asked for each change, and reviewed it on desktop and phone. Each section below names its log entry. */
 
-/* AI [A4]: base styles (fonts, colors, layout) written by Claude, 2026-10-29 */
+/* AI [A4] — Claude Opus 5.5, 2026-10-29. Prompt (paraphrased): Start on styling, using my fonts and colors. Written by Claude: base styles. */
 /* Fonts, loaded from the repo's fonts folder (paths are relative to this file) */
 @font-face {
   font-family: "Patrick Hand";
@@ -107,7 +107,7 @@ a:hover {
   color: var(--ink);
 }
 
-/* AI [A16]: shared hover transitions written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Give every hover a transition. Written by Claude. */
 /* Every link and button fades between its normal and hover colors instead of switching instantly
    (same timing as the header links) */
 a,
@@ -116,7 +116,7 @@ input[type="file"]::file-selector-button {
   transition: background-color 0.15s linear, color 0.15s linear, border-color 0.15s linear;
 }
 
-/* AI [A15, A16]: site header written by Claude, 2026-11-28, restyled 2026-11-29 */
+/* AI [A15, A16] — Claude Opus 5.5, 2026-11-28 and 2026-11-29. Prompt (paraphrased): Add a header nav; later, make it taller and boxed. Written by Claude. */
 /* Site header (templates/header.php): a solid green bar with the brand on the left and the links on the right.
    position: sticky keeps it pinned to the top of the window while the page scrolls.
    The body is capped at 1100px, so the side margins pull the bar out to the full window width,
@@ -232,7 +232,7 @@ input[type="file"]::file-selector-button {
   }
 }
 
-/* AI [A16]: centered page titles written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Center every page title and subtitle. Written by Claude. */
 /* Every page's title block: a centered h1 with an h2 subtitle under it */
 .page-intro {
   margin-bottom: 40px;
@@ -267,7 +267,7 @@ input[type="file"]::file-selector-button {
   }
 }
 
-/* AI [A5]: form and message styles written by Claude, 2026-11-05 */
+/* AI [A5] — Claude Opus 5.5, 2026-11-05. Prompt (paraphrased): Style the login and register forms. Written by Claude. */
 /* Every form (search, log in, recipe form): fields and button stacked in a column, capped at 400px wide */
 form {
   display: flex;
@@ -277,7 +277,7 @@ form {
   margin-bottom: 24px;
 }
 
-/* AI [A16]: .field spacing written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Put labels closer to their fields, with more space between fields. Written by Claude. */
 /* One label + box pair: the label sits close above its box (4px), while the form's gap spaces the pairs apart */
 .field {
   display: flex;
@@ -336,7 +336,19 @@ form select {
   height: calc(1.6em + 20px);
 }
 
-/* AI [A16]: file input styles written by Claude, 2026-11-29 */
+/* AI [A19] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Style the new category dropdown, on phones too. Written by Claude. */
+/* Every dropdown (search category, recipe form category): the browser's arrow is swapped for a
+   green chevron drawn as an inline SVG, with room on the right so the text never runs under it */
+form select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23646536' stroke-width='2.5'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Style the Choose File inputs. Written by Claude. */
 /* File inputs ("Choose file / No file chosen"): no box around them, and the browser's button
    is restyled as an outlined green button so it matches the rest of the site */
 form input[type="file"] {
@@ -363,7 +375,7 @@ input[type="file"]::file-selector-button:hover {
   color: var(--cream);
 }
 
-/* AI [A16]: custom checkbox written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make the checkboxes larger and match the site. Written by Claude. */
 /* Checkboxes: the browser's default box is replaced with a larger rounded box in the site colors.
    When checked it fills green and shows a cream check mark (an inline SVG background image). */
 form input[type="checkbox"] {
@@ -411,7 +423,7 @@ label.checkbox input[type="checkbox"] {
   top: -2px;
 }
 
-/* AI [A16]: centered search form written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Center the search with the button beside the box. Written by Claude. */
 /* Search form (home and search pages): a larger centered label, then the box and button side by side */
 .search-form {
   max-width: 600px;
@@ -439,6 +451,24 @@ label.checkbox input[type="checkbox"] {
 
 .search-row button {
   align-self: stretch;
+}
+
+/* AI [A19] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Style the new category dropdown, on phones too. Written by Claude. */
+/* Phones: three controls don't fit on one line, so the search box takes the whole first line
+   and the category dropdown and Search button share the second */
+@media (max-width: 600px) {
+  .search-row {
+    flex-wrap: wrap;
+  }
+
+  .search-row input {
+    flex-basis: 100%;
+  }
+
+  .search-row select {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 /* Home page: the big "Browse all recipes" button, centered above the search */
@@ -479,7 +509,7 @@ label.checkbox input[type="checkbox"] {
   }
 }
 
-/* AI [A16]: clickable cards, hover lift and card footer written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make whole cards clickable, lift them on hover, servings and category at the bottom. Written by Claude. */
 /* The whole card is one link (inc/recipe-list.php). The card and its link are flex columns,
    so the footer's margin-top: auto pushes servings and category to the bottom of every card. */
 .recipe-card {
@@ -559,7 +589,7 @@ label.checkbox input[type="checkbox"] {
   text-align: center;
 }
 
-/* AI [A16]: recipe page layout written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Two-column recipe header and ingredients, more space between steps. Written by Claude. */
 /* Single recipe page (recipe.php) */
 .ingredients {
   font-weight: bold;
@@ -668,7 +698,7 @@ label.checkbox input[type="checkbox"] {
   }
 }
 
-/* AI [A6]: admin recipe list styles written by Claude, 2026-11-11 */
+/* AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): Style the admin recipe list. Written by Claude. */
 /* Admin "Manage All Recipes" list: one row per recipe, title on the left, Edit and Delete on the right, thin line between rows */
 .admin-list {
   margin-bottom: 0;
@@ -734,7 +764,7 @@ label.checkbox input[type="checkbox"] {
 }
 
 
-/* AI [A15]: button links and recipe form layout written by Claude, 2026-11-28 */
+/* AI [A15] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Style the create button and the recipe form. Written by Claude. */
 
 /* A link that looks like the yellow form buttons (Edit this recipe, Create a new recipe) */
 .button-link {
@@ -767,7 +797,7 @@ label.checkbox input[type="checkbox"] {
   box-shadow: 0 8px 16px rgb(22 25 37 / 18%);
 }
 
-/* AI [A16]: admin panel card written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make the admin actions feel like one group. Written by Claude. */
 /* Admin page: one card holds every admin action, so creating and managing recipes read as one group.
    The header row has the title and count on the left and the Create button on the right. */
 .admin-panel {
@@ -928,7 +958,7 @@ label.checkbox input[type="checkbox"] {
   margin: 0;
 }
 
-/* AI [A16]: image field layout written by Claude, 2026-11-29 */
+/* AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Make it clear there is a current image, then offer to replace or remove it. Written by Claude. */
 /* Image area (steps and main photo): the current image with its caption on the left,
    then the replace and remove options on the right. Stacks on phones. */
 .image-field {
