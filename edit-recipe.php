@@ -34,6 +34,9 @@ $category= (int)$recipe['category_id'];
 $servings = (int)$recipe['servings'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
+  // AI [A21] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Walk me through CSRF protection step by step, with detailed explanations.
+  // Guided: I added the CSRF check as the first step, so a forged POST stops before anything runs.
+  check_csrf();
   $action = $_POST['action'] ?? '';
 
   if ($action ==='save') {

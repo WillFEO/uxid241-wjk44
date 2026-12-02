@@ -2,7 +2,7 @@
 
 ## Project Description - Cookbook
 
-A server-side online cookbook built with PHP and MySQL for UXID241 (Scripting for IDM II) at Drexel University. Visitors can browse all 40 recipes, search them by keyword, filter them by category, and open any recipe to see its ingredients and step-by-step photos, all without logging in. One admin account can log in to a session-protected area to add, edit and delete recipes, including each recipe's ingredients, steps and photos. Every database query that uses visitor or admin input goes through a prepared statement, the password is stored only as a `password_hash` hash, and everything printed to the page is escaped with `htmlspecialchars`.
+A server-side online cookbook built with PHP and MySQL for UXID241 (Scripting for IDM II) at Drexel University. Visitors can browse all 40 recipes, search them by keyword, filter them by category, and open any recipe to see its ingredients and step-by-step photos, all without logging in. One admin account can log in to a session-protected area to add, edit and delete recipes, including each recipe's ingredients, steps and photos. Every database query that uses visitor or admin input goes through a prepared statement, the password is stored only as a `password_hash` hash, everything printed to the page is escaped with `htmlspecialchars`, and every admin form (create, edit and delete) carries a CSRF token that the server checks before changing anything.
 
 ## AI use
 
@@ -31,7 +31,7 @@ A server-side online cookbook built with PHP and MySQL for UXID241 (Scripting fo
 1. Install XAMPP (Windows/macOS/Linux) or MAMP (macOS/Windows) and start **Apache** and **MySQL**.
 2. Put this repo inside the server's web folder: `htdocs` for XAMPP (e.g. `C:\xampp\htdocs` or `/Applications/XAMPP/htdocs`) or MAMP's `htdocs`.
 3. Open phpMyAdmin (XAMPP: `http://localhost/phpmyadmin`; MAMP: `http://localhost:8888/phpMyAdmin/`), go to **Import**, choose `schema.sql`, and run it. This creates the `cookbook` database with its `categories`, `recipes`, `ingredients`, `steps` and `users` tables, all 40 recipes, and one admin account (see **Admin login** below).
-4. Copy `inc/config-example.php` to `inc/config.php` and fill in your MySQL username, password and port (XAMPP defaults: `root`, empty password, port 3306; MAMP defaults: `root` / `root`, port 8889).
+4. Copy `inc/config.example.php` to `inc/config.php` and fill in your MySQL username, password and port (XAMPP defaults: `root`, empty password, port 3306; MAMP defaults: `root` / `root`, port 8889).
 5. Open `http://localhost/uxid241-wjk44/` (MAMP: `http://localhost:8888/uxid241-wjk44/`).
 
 ## Admin login
@@ -89,7 +89,7 @@ Files are stored in `uploads/`, which holds an `.htaccess` that denies any PHP-t
 ## Code layout
 
 - `inc/`: shared PHP.
-  - `config.php` holds the credentials and is not committed; `config-example.php` is the template.
+  - `config.php` holds the credentials and is not committed; `config.example.php` is the template.
   - `db.php` connects to the database.
   - `session.php` starts the session with a hardened cookie (httponly, SameSite=Lax, and secure on HTTPS) and defines `is_logged_in()`.
   - `require-login.php` is the guard that sends anyone not logged in to `log-in.php`.
@@ -99,6 +99,7 @@ Files are stored in `uploads/`, which holds an `.htaccess` that denies any PHP-t
 - `js/edit-recipe.js`: the **Add +** buttons and the step text box sizing on the recipe form.
 - `js/search.js`: reruns the search when the category dropdown changes on the Search page.
 - `css/style.css`: every style for the site.
+- `images-renamed/`: the recipe photos from the course assets, one folder per recipe (`dish.jpg`, `ingredients.png`, `step-N.jpg`). Only the 313 photos the site shows are committed.
 - `uploads/`: uploaded photos (gitignored), with an `.htaccess` that stops any PHP-type file from running.
 
 ## Database

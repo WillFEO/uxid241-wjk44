@@ -97,6 +97,32 @@ function server_error(Throwable $e): void {
   exit('An error occurred. Please try again later.');
 }
 
+// AI [A21] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Walk me through CSRF protection step by step, with detailed explanations.
+// Guided: I wrote csrf_token() from Claude's steps and general example.
+// The CSRF token: one random 64-character string per session, kept in $_SESSION and printed
+// as a hidden field in every admin form. random_bytes() is unguessable, unlike rand().
+function csrf_token(): string {
+  if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+  }
+  return $_SESSION['csrf_token'];
+}
+
+// AI [A21] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Walk me through CSRF protection step by step, with detailed explanations.
+// Guided: I wrote check_csrf() from Claude's steps.
+// Stops a POST with 403 unless its token matches the session copy. Another site can make the
+// browser send a form here, but it can't read our pages, so it can't know the token.
+// hash_equals() takes the same time however much matches, so timing gives nothing away.
+function check_csrf(): void {
+  $expected = $_SESSION['csrf_token'] ?? '';
+  $sent = $_POST['csrf_token'] ?? '';
+
+  if ($expected === '' || !is_string($sent) || !hash_equals($expected, $sent)) {
+    http_response_code(403);
+    exit('Your form expired. Go back, reload the page, and try again.');
+  }
+}
+
 
 
 // ======================================================================

@@ -1,7 +1,14 @@
 config.php
 config-production.php
 **/extras
-/images-renamed/
+# Recipe photos: commit only the ones the site shows (the paths in schema.sql),
+# not the extras/ folders, the @2x copies, or the tip and tool photos
+/images-renamed/**
+!/images-renamed/**/
+!/images-renamed/*/dish.jpg
+!/images-renamed/*/ingredients.png
+!/images-renamed/*/step-*.jpg
+/images-renamed/**/*@2x.jpg
 
 uploads/*
 !uploads/.htaccess

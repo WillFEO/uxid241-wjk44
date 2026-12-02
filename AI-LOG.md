@@ -41,7 +41,7 @@ This log records every time I used AI on this project, so a reader can tell whic
 **Claude wrote:** the guide and its example code for:
 
 - the first `recipes` table in `schema.sql`;
-- `inc/config-example.php`;
+- `inc/config.example.php`;
 - `inc/db.php` (connection in try/catch);
 - `recipes.php`.
 
@@ -247,3 +247,13 @@ Claude explained `#` vs `.` selectors and `array_column()` with a key column, an
 - the dropdown CSS (green arrow, and wrapping the search row onto two lines on phones);
 - the README "Search and category filter" section;
 - this entry and the `AI [A19]` tags.
+
+## A21. Final: CSRF protection (2026-12-01)
+
+**Prompt (paraphrased):** Get me started with CSRF protection, and explain each step in detail, because this is new to me.
+
+**Guided:** I wrote `csrf_token()` and `check_csrf()` in `inc/functions.php`, the `check_csrf()` call at the start of the POST handling in `admin.php`, `create-recipe.php` and `edit-recipe.php`, and the hidden token field in `templates/recipe-form.php` and the delete form. Claude explained what CSRF is, the three pieces (make, check, send), and why the check uses `random_bytes()`, `hash_equals()`, an empty-token guard and a 403. Claude also gave a general example and reviewed my code.
+
+**Claude wrote:** the comments above the two functions and this entry.
+
+**Also in this session (Claude):** renamed `inc/config-example.php` to `inc/config.example.php` to match the assignment's wording, and changed `.gitignore` so the 313 photos the site uses are committed.

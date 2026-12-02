@@ -1,5 +1,4 @@
 <?php
-// require-login.php
 declare(strict_types=1);
 // AI [A15] — Claude Opus 5.5, 2026-11-28. Prompt (paraphrased): Use the hardened session on every page.
 // I wrote this guard in week 6 (guided, [A5]); Claude switched it to inc/session.php.

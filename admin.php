@@ -10,6 +10,9 @@ $user = mysqli_fetch_assoc($result);
 $all_recipes = all_recipes($conn);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
+  // AI [A21] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Walk me through CSRF protection step by step, with detailed explanations.
+  // Guided: I added the CSRF check as the first step, so a forged POST stops before anything runs.
+  check_csrf();
   $action = $_POST['action'] ?? '';
 
   if ($action === 'delete') {
@@ -62,6 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         <?php // AI [A6] — Claude Opus 5.5, 2026-11-11. Prompt (paraphrased): How should the delete button send the recipe id? Guided: Claude suggested a POST form with a hidden id (not a GET link); I wrote it. ?>
         <form method="post" action="admin.php" onsubmit="return confirm('Are you sure you want to delete this recipe?');">
           <input type="hidden" name="id" value="<?= (int)$recipe['id'] ?>">
+          <?php // AI [A21] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Walk me through CSRF protection step by step, with detailed explanations. Guided: I added the hidden CSRF token field to the delete form. ?>
+          <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
           <button class="admin-delete" type="submit" name="action" value="delete">Delete</button>
         </form>
       </li>

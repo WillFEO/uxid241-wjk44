@@ -28,6 +28,8 @@ declare(strict_types=1);
   </ul>
 <?php endif; ?>
 <form class="recipe-form" action="<?= e($form_action) ?>" method="post" enctype="multipart/form-data">
+  <?php // AI [A21] — Claude Opus 5.5, 2026-12-01. Prompt (paraphrased): Walk me through CSRF protection step by step, with detailed explanations. Guided: I added the hidden CSRF token field (create and edit). ?>
+  <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
   <?php // AI [A16] — Claude Opus 5.5, 2026-11-29. Prompt (paraphrased): Center the form and put labels closer to their fields. Written by Claude: the .field wrappers and the category/servings row. ?>
   <div class="field">
     <label for="title">Title:</label>
