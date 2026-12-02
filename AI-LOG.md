@@ -257,3 +257,9 @@ Claude explained `#` vs `.` selectors and `array_column()` with a key column, an
 **Claude wrote:** the comments above the two functions and this entry.
 
 **Also in this session (Claude):** renamed `inc/config-example.php` to `inc/config.example.php` to match the assignment's wording, and changed `.gitignore` so the 313 photos the site uses are committed.
+
+## A22. Final: session cookie path on the shared server (2026-12-01)
+
+**Prompt (paraphrased):** My live site is at digmstudents.westphal.drexel.edu/~wjk44/, with every student's site on the same domain. Is the session cookie's path an issue there?
+
+**Claude wrote:** the `path` line in `inc/session.php`. It limits the session cookie to the site's own folder instead of the whole domain, so other students' pages on the same server never receive it.

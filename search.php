@@ -32,7 +32,7 @@ if (isset($_GET['q']) || isset($_GET['category'])) {
     ['options' => ['min_range' => 1]]) ?: 0;
 
   if ($q === '' && $category === 0) {
-    $errors[] = 'Please enter a search term.';
+    $errors[] = 'Please enter a search term or choose a category.';
   }
 
   if (mb_strlen($q) > 100) {
